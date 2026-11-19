@@ -464,9 +464,8 @@ class PecusApp {
                 confirmButton.textContent = 'Confirmando...';
 
                 try {
-                    const result = await PecusApi.confirmReceipt(receiptId);
+                    await PecusApi.confirmReceipt(receiptId);
                     Toast?.show('Comprobante confirmado y movimiento creado.', 'success');
-                    console.log('Receipt confirmed:', result);
                     await this.loadProtectedData();
                     window.location.reload();
                 } catch (error) {

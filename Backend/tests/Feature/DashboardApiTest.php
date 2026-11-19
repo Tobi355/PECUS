@@ -9,7 +9,6 @@ use App\Models\Movement;
 use App\Models\Notification;
 use App\Models\Source;
 use App\Models\User;
-use App\Models\UserPreference;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
