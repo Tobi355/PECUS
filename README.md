@@ -60,7 +60,6 @@ Registrate desde la pantalla de registro. Cada cuenta nueva recibe categorías i
 Abre una nueva terminal y ejecuta:
 
 ```bash
-cd Frontend
 python -m http.server 8080
 ```
 

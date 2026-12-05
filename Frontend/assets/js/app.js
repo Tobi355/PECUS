@@ -2,6 +2,8 @@
 class PecusApp {
     constructor() {
         this.currentPage = document.body.dataset.page || 'dashboard';
+        this.balanceChart = null;
+        this.categoryDonutChart = null;
         this.state = {
             user: null,
             dashboard: null,
@@ -129,34 +131,40 @@ class PecusApp {
         ];
 
         const navItems = items.map(item => `
-            <li class="nav-item">
-                <a class="nav-link ${this.currentPage === item.page ? 'active' : ''}" href="${item.page}.html" data-tooltip="${item.label}">
-                    <i class="icon" data-lucide="${item.icon}"></i>
-                    <span class="nav-text">${item.label}</span>
-                </a>
-            </li>`).join('');
+            <a class="sidebar-nav-item ${this.currentPage === item.page ? 'active' : ''}" href="${item.page}.html" data-tooltip="${item.label}">
+                <i class="icon" data-lucide="${item.icon}"></i>
+                <span class="sidebar-nav-text">${item.label}</span>
+            </a>`).join('');
+
+        const fullName = `${profile.name} ${profile.surname}`.trim() || 'Usuario';
 
         return `
             <button class="sidebar-mobile-toggle" id="sidebar-mobile-toggle" aria-label="Abrir menú">
                 <i data-lucide="menu"></i>
             </button>
             <aside class="sidebar collapsed" id="sidebar">
-                <a class="sidebar-logo" href="dashboard.html">
-                    <span class="logo-text">PECUS</span>
-                </a>
+                <div class="sidebar-header">
+                    <div class="sidebar-logo-wrapper">
+                        <div class="sidebar-logo-icon" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iOCIgZmlsbD0iIzJhNjE1MSIvPgo8cGF0aCBkPSJNMTAgMjBMMTUgMTJMMjUgMjhNMzAgMTBMMjUgMjhNMTAgMjBMMTUgMjhNMjUgMTJMMzAgMjAiIHN0cm9rZT0iI2ZjZjdmMCIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+'); background-size: cover; background-position: center;"></div>
+                        <span class="sidebar-logo-text">PECUS</span>
+                    </div>
+                    <span class="sidebar-tagline">TU ESPACIO FINANCIERO</span>
+                </div>
                 <nav class="sidebar-nav" id="sidebar-nav">
-                    <ul class="nav flex-column">
-                        ${navItems}
-                    </ul>
+                    ${navItems}
                 </nav>
                 <div class="sidebar-footer">
+                    <div class="sidebar-profile-separator"></div>
                     <a class="sidebar-profile" href="settings.html">
-                        <i class="icon" data-lucide="user-circle"></i>
-                        <div class="profile-info">
-                            <span class="profile-name">${profile.name} ${profile.surname}</span>
-                            <small class="profile-email">${profile.email}</small>
+                        <div class="sidebar-profile-avatar">
+                            <i data-lucide="user-circle"></i>
+                        </div>
+                        <div class="sidebar-profile-info">
+                            <span class="sidebar-profile-name">${fullName}</span>
+                            <span class="sidebar-profile-role">Mi perfil</span>
                         </div>
                     </a>
+                    <p class="sidebar-motto">Reunir. Ordenar. Comprender. Controlar.</p>
                 </div>
             </aside>
             <div class="sidebar-overlay" id="sidebar-overlay"></div>
@@ -373,38 +381,117 @@ class PecusApp {
     }
 
     setupReceiptsPageEvents() {
-        const uploadForm = document.getElementById('receipt-upload-form');
-        if (uploadForm) {
-            uploadForm.addEventListener('submit', async (event) => {
-                event.preventDefault();
-                const fileInput = document.getElementById('receipt-file');
-                const file = fileInput?.files?.[0];
+        // File selection - click on "Seleccionar archivo" button
+        const selectFileBtn = document.getElementById('receipt-select-file-btn');
+        const fileInput = document.getElementById('receipt-file-input');
+        const dropZone = document.getElementById('receipt-drop-zone');
+        const uploadBtn = document.getElementById('receipt-upload-btn');
+        const noFilesText = dropZone?.querySelector('.receipts-no-files');
+        const fileHint = dropZone?.querySelector('.receipts-file-hint');
 
-                if (!file) {
+        let selectedFile = null;
+
+        // Click on select file button
+        if (selectFileBtn && fileInput) {
+            selectFileBtn.addEventListener('click', () => {
+                fileInput.click();
+            });
+        }
+
+        // File input change
+        if (fileInput) {
+            fileInput.addEventListener('change', (event) => {
+                const file = event.target.files?.[0];
+                if (file) {
+                    handleFileSelect(file);
+                }
+            });
+        }
+
+        // Drag and drop
+        if (dropZone) {
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, preventDefaults, false);
+                document.body.addEventListener(eventName, preventDefaults, false);
+            });
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropZone.addEventListener(eventName, highlight, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, unhighlight, false);
+            });
+
+            dropZone.addEventListener('drop', handleDrop, false);
+        }
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        function highlight(e) {
+            dropZone.classList.add('drag-over');
+        }
+
+        function unhighlight(e) {
+            dropZone.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const file = dt.files[0];
+            if (file) {
+                handleFileSelect(file);
+            }
+        }
+
+        function handleFileSelect(file) {
+            // Validate file
+            const allowedTypes = ['image/jpeg', 'image/png', 'application/pdf'];
+            const isAllowedType = allowedTypes.includes(file.type) || ['jpg', 'jpeg', 'png', 'pdf'].includes(file.name.split('.').pop().toLowerCase());
+            const maxSize = 10 * 1024 * 1024;
+
+            if (!isAllowedType) {
+                Toast?.show('Formato no válido. Usá JPG, JPEG, PNG o PDF.', 'error');
+                return;
+            }
+
+            if (file.size > maxSize) {
+                Toast?.show('El archivo supera el límite de 10MB.', 'error');
+                return;
+            }
+
+            selectedFile = file;
+
+            // Update UI
+            if (noFilesText) {
+                noFilesText.textContent = file.name;
+                noFilesText.style.textAlign = 'left';
+            }
+            if (fileHint) {
+                fileHint.textContent = `${(file.size / 1024 / 1024).toFixed(2)} MB`;
+            }
+            if (uploadBtn) {
+                uploadBtn.disabled = false;
+            }
+            dropZone?.classList.add('has-file');
+        }
+
+        // Upload form submit
+        if (uploadBtn) {
+            uploadBtn.addEventListener('click', async () => {
+                if (!selectedFile) {
                     Toast?.show('Seleccioná un comprobante para subir.', 'error');
                     return;
                 }
 
-                const allowedTypes = ['image/jpeg', 'image/png', 'application/pdf'];
-                const isAllowedType = allowedTypes.includes(file.type) || ['jpg', 'jpeg', 'png', 'pdf'].includes(file.name.split('.').pop().toLowerCase());
-                const maxSize = 10 * 1024 * 1024;
-
-                if (!isAllowedType) {
-                    Toast?.show('Formato no válido. Usá JPG, JPEG, PNG o PDF.', 'error');
-                    return;
-                }
-
-                if (file.size > maxSize) {
-                    Toast?.show('El archivo supera el límite de 10MB.', 'error');
-                    return;
-                }
-
-                const submitButton = uploadForm.querySelector('button[type="submit"]');
-                submitButton.disabled = true;
-                submitButton.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Subiendo...';
+                uploadBtn.disabled = true;
+                uploadBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Subiendo...';
 
                 try {
-                    const uploadedReceipt = await PecusApi.uploadReceipt(file);
+                    const uploadedReceipt = await PecusApi.uploadReceipt(selectedFile);
                     Toast?.show('Comprobante guardado. Completá los datos manualmente para crear un movimiento.', 'success');
                     await this.loadProtectedData();
                     this.renderPage('receipts');
@@ -412,23 +499,45 @@ class PecusApp {
                     console.error(error);
                     Toast?.show(error.message || 'No se pudo subir el comprobante.', 'error');
                 } finally {
-                    submitButton.disabled = false;
-                    submitButton.innerHTML = '<i class="me-2" data-lucide="upload"></i> Subir comprobante';
+                    uploadBtn.disabled = false;
+                    uploadBtn.innerHTML = '<span data-lucide="upload" class="receipts-btn-icon"></span><span>Subir comprobante</span>';
                     if (window.lucide) {
                         window.lucide.createIcons();
                     }
+                    selectedFile = null;
+                    if (fileInput) fileInput.value = '';
+                    if (noFilesText) {
+                        noFilesText.textContent = 'Sin archivos seleccionados';
+                        noFilesText.style.textAlign = 'center';
+                    }
+                    if (fileHint) {
+                        fileHint.textContent = 'Formatos permitidos: JPG, PNG, PDF. Máximo 10MB.';
+                    }
+                    dropZone?.classList.remove('has-file');
                 }
             });
         }
 
+        // Review form submit
         const reviewForm = document.getElementById('receipt-review-form');
         if (reviewForm) {
             reviewForm.addEventListener('submit', async (event) => {
                 event.preventDefault();
                 const receiptId = reviewForm.dataset.receiptId;
+
+                // Parse date from dd/mm/yyyy to yyyy-mm-dd
+                const dateInput = document.getElementById('review-date');
+                let dateValue = dateInput?.value || '';
+                if (dateValue.includes('/')) {
+                    const parts = dateValue.split('/');
+                    if (parts.length === 3) {
+                        dateValue = `${parts[2]}-${parts[1]}-${parts[0]}`;
+                    }
+                }
+
                 const payload = {
                     amount: Number(document.getElementById('review-amount').value),
-                    date: document.getElementById('review-date').value,
+                    date: dateValue,
                     merchant: document.getElementById('review-merchant').value,
                     description: document.getElementById('review-description').value,
                     operation_type: document.getElementById('review-operation-type').value,
@@ -456,6 +565,7 @@ class PecusApp {
             });
         }
 
+        // Confirm button
         const confirmButton = document.getElementById('receipt-confirm-button');
         if (confirmButton) {
             confirmButton.addEventListener('click', async () => {
@@ -472,11 +582,12 @@ class PecusApp {
                     console.error(error);
                     Toast?.show(error.message || 'No se pudo confirmar el comprobante.', 'error');
                     confirmButton.disabled = false;
-                    confirmButton.textContent = 'Confirmar comprobante';
+                    confirmButton.textContent = 'Crear movimiento';
                 }
             });
         }
 
+        // Open file buttons (both in review panel and in table)
         document.querySelectorAll('[data-receipt-file]').forEach((button) => {
             button.addEventListener('click', async () => {
                 button.disabled = true;
@@ -626,6 +737,22 @@ class PecusApp {
             createBtn.addEventListener('click', () => this.openMovementCreateModal());
         }
 
+        const createBtnEmpty = document.getElementById('movement-create-btn-empty');
+        if (createBtnEmpty) {
+            createBtnEmpty.addEventListener('click', () => this.openMovementCreateModal());
+        }
+
+        // Pagination (supports both .pagination and .pagination-custom)
+        document.querySelectorAll('.pagination-item[data-page], .pagination-custom .pagination-item[data-page]').forEach((item) => {
+            item.addEventListener('click', async (e) => {
+                e.preventDefault();
+                const page = item.dataset.page;
+                if (page && !item.classList.contains('disabled') && !item.classList.contains('active') && page !== '...') {
+                    await this.loadMovementsPage(parseInt(page));
+                }
+            });
+        });
+
         // Create movement modal form
         const createModalForm = document.getElementById('movement-create-form');
         if (createModalForm) {
@@ -754,6 +881,201 @@ class PecusApp {
                 }
             });
         }
+
+        // Initialize balance evolution chart
+        this.initBalanceChart();
+
+        // Initialize category donut chart
+        this.initCategoryDonutChart();
+    }
+
+    initCategoryDonutChart() {
+        const canvas = document.getElementById('category-donut-canvas');
+        if (!canvas) {
+            return;
+        }
+
+        const categoryDistribution = this.state.dashboard?.category_distribution || [];
+
+        if (categoryDistribution.length === 0) {
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            return;
+        }
+
+        // Destroy existing chart if any
+        if (this.categoryDonutChart) {
+            this.categoryDonutChart.destroy();
+        }
+
+        const ctx = canvas.getContext('2d');
+
+        const labels = categoryDistribution.map(cat => cat.category);
+        const data = categoryDistribution.map(cat => cat.amount);
+        const colors = categoryDistribution.map(cat => cat.color || '#6c757d');
+
+        this.categoryDonutChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: data,
+                    backgroundColor: colors,
+                    borderWidth: 0,
+                    cutout: '70%',
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(16, 24, 20, 0.9)',
+                        titleFont: {
+                            family: 'var(--font-heading)',
+                            size: 13
+                        },
+                        bodyFont: {
+                            family: 'var(--font-body)',
+                            size: 13
+                        },
+                        padding: 12,
+                        cornerRadius: 8,
+                        displayColors: true,
+                        callbacks: {
+                            label: (context) => {
+                                const cat = categoryDistribution[context.dataIndex];
+                                return `${cat.category}: $${this.formatNumber(cat.amount)} (${cat.percentage}%)`;
+                            }
+                        }
+                    }
+                },
+            }
+        });
+    }
+
+    initBalanceChart() {
+        const canvas = document.getElementById('balance-chart');
+        if (!canvas) {
+            return;
+        }
+
+        const balanceEvolution = this.state.dashboard?.balance_evolution || [];
+
+        if (balanceEvolution.length === 0) {
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.font = '14px var(--font-body)';
+            ctx.fillStyle = 'var(--color-text-muted)';
+            ctx.textAlign = 'center';
+            ctx.fillText('No hay datos de balance para mostrar', canvas.width / 2, canvas.height / 2);
+            return;
+        }
+
+        const labels = balanceEvolution.map(item => item.date);
+        const data = balanceEvolution.map(item => item.balance);
+
+        // Destroy existing chart if any
+        if (this.balanceChart) {
+            this.balanceChart.destroy();
+        }
+
+        const ctx = canvas.getContext('2d');
+
+        // Create gradient for area fill
+        const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        gradient.addColorStop(0, 'rgba(10, 59, 37, 0.15)');
+        gradient.addColorStop(1, 'rgba(10, 59, 37, 0)');
+
+        this.balanceChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Balance',
+                    data: data,
+                    borderColor: '#0a3b25',
+                    borderWidth: 2,
+                    fill: true,
+                    backgroundColor: gradient,
+                    tension: 0.3,
+                    pointRadius: 0,
+                    pointHoverRadius: 5,
+                    pointBackgroundColor: '#0a3b25',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
+                    pointHoverBackgroundColor: '#0a3b25',
+                    pointHoverBorderColor: '#ffffff',
+                    pointHoverBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(16, 24, 20, 0.9)',
+                        titleFont: {
+                            family: 'var(--font-heading)',
+                            size: 13
+                        },
+                        bodyFont: {
+                            family: 'var(--font-body)',
+                            size: 13
+                        },
+                        padding: 12,
+                        cornerRadius: 8,
+                        displayColors: false,
+                        callbacks: {
+                            label: (context) => {
+                                return `$${this.formatNumber(context.parsed.y)}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        display: true,
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: {
+                                family: 'var(--font-body)',
+                                size: 11
+                            },
+                            color: 'var(--color-text-muted)',
+                            maxTicksLimit: 8
+                        }
+                    },
+                    y: {
+                        display: true,
+                        grid: {
+                            color: 'var(--color-border)',
+                            drawBorder: false
+                        },
+                        ticks: {
+                            font: {
+                                family: 'var(--font-body)',
+                                size: 11
+                            },
+                            color: 'var(--color-text-muted)',
+                            callback: (value) => '$' + this.formatNumber(value)
+                        }
+                    }
+                }
+            }
+        });
     }
 
     async loadDashboardData(period = 'month', startDate = null, endDate = null) {
@@ -765,7 +1087,15 @@ class PecusApp {
             }
             const data = await PecusApi.getDashboard(params);
             this.state.dashboard = data;
+
+            // Destroy existing category donut chart before re-rendering
+            if (this.categoryDonutChart) {
+                this.categoryDonutChart.destroy();
+                this.categoryDonutChart = null;
+            }
+
             this.renderPage('dashboard');
+            // Chart will be initialized in setupDashboardPageEvents after render
         } catch (error) {
             Toast?.show(error.message || 'No se pudo cargar el dashboard.', 'error');
         }
@@ -780,13 +1110,38 @@ class PecusApp {
         for (const [key, value] of formData.entries()) {
             if (value) params[key] = value;
         }
+        params.page = 1;
 
         try {
-            const movements = await PecusApi.getMovements(params);
-            this.state.movements = Array.isArray(movements) ? movements : [];
+            const result = await PecusApi.getMovements(params);
+            this.state.movements = Array.isArray(result) ? result : (result?.data || []);
+            this.state.movementsPage = 1;
+            this.state.movementsTotalPages = result?.total_pages || 1;
             this.renderPage('movements');
         } catch (error) {
             Toast?.show(error.message || 'No se pudieron filtrar los movimientos.', 'error');
+        }
+    }
+
+    async loadMovementsPage(page) {
+        const form = document.getElementById('movements-filter-form');
+        const params = { page };
+
+        if (form) {
+            const formData = new FormData(form);
+            for (const [key, value] of formData.entries()) {
+                if (value) params[key] = value;
+            }
+        }
+
+        try {
+            const result = await PecusApi.getMovements(params);
+            this.state.movements = Array.isArray(result) ? result : (result?.data || []);
+            this.state.movementsPage = page;
+            this.state.movementsTotalPages = result?.total_pages || 1;
+            this.renderPage('movements');
+        } catch (error) {
+            Toast?.show(error.message || 'No se pudieron cargar los movimientos.', 'error');
         }
     }
 
@@ -1024,23 +1379,37 @@ class PecusApp {
     // Page Content Methods
     getDashboardContent() {
         const summary = this.getDashboardSummary();
-        const recentMovements = (this.state.dashboard?.recent_movements || []).slice(0, 6);
-        const categoryDistribution = this.state.dashboard?.category_distribution || [];
+        const recentMovements = (this.state.dashboard?.recent_movements || []).slice(0, 5);
+        const balanceEvolution = this.state.dashboard?.balance_evolution || [];
         const summaryError = this.state.errors.dashboard || (summary ? null : 'El resumen no está disponible.');
+        const currentPeriod = this.state.dashboard?.period_info?.period || 'month';
+
+        // Get available money (dinero disponible) - this is the current balance across all sources
+        const availableMoney = (this.state.dashboard?.sources || []).reduce((sum, s) => sum + (s.current_balance ?? s.initial_balance ?? 0), 0);
 
         return `
             <div class="container">
-                <div class="dashboard-header">
-                    <h1 class="dashboard-title">Dashboard</h1>
-                    <div class="dashboard-period-selector">
-                        <button class="period-btn ${this.state.dashboard?.period_info?.period === 'month' ? 'active' : ''}" data-period="month">Mes</button>
-                        <button class="period-btn ${this.state.dashboard?.period_info?.period === 'week' ? 'active' : ''}" data-period="week">Semana</button>
-                        <button class="period-btn ${this.state.dashboard?.period_info?.period === 'year' ? 'active' : ''}" data-period="year">Año</button>
-                        <button class="period-btn ${this.state.dashboard?.period_info?.period === 'custom' ? 'active' : ''}" data-period="custom">Personalizado</button>
-                    </div>
+                <!-- Page Header with Breadcrumb -->
+                <div class="page-header-block">
+                    <nav class="breadcrumb" aria-label="Navegación">
+                        <span class="breadcrumb-item">PECUS</span>
+                        <span class="breadcrumb-separator">/</span>
+                        <span class="breadcrumb-item breadcrumb-current">Dashboard</span>
+                    </nav>
+                    <hr class="page-separator">
+                    <h1 class="page-title">Dashboard</h1>
+                    <p class="page-subtitle">Tu dinero, reunido. Tu panorama, claro.</p>
                 </div>
 
-                ${this.state.dashboard?.period_info?.period === 'custom' ? `
+                <!-- Period Selector -->
+                <div class="period-selector" role="group" aria-label="Selector de período">
+                    <button class="period-btn ${currentPeriod === 'month' ? 'active' : ''}" data-period="month" type="button">Mes</button>
+                    <button class="period-btn ${currentPeriod === 'week' ? 'active' : ''}" data-period="week" type="button">Semana</button>
+                    <button class="period-btn ${currentPeriod === 'year' ? 'active' : ''}" data-period="year" type="button">Año</button>
+                    <button class="period-btn ${currentPeriod === 'custom' ? 'active' : ''}" data-period="custom" type="button">Personalizado</button>
+                </div>
+
+                ${currentPeriod === 'custom' ? `
                 <div class="card mb-4" id="dashboard-custom-period-form">
                     <div class="card-body">
                         <form class="row g-3">
@@ -1060,201 +1429,186 @@ class PecusApp {
                 </div>
                 ` : ''}
 
-                <div class="dashboard-grid">
-                    <div class="dashboard-card">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-start">
-                                <div>
-                                    <h6 class="card-title text-uppercase text-muted">Dinero disponible</h6>
-                                    <h3 class="card-text mb-0">${summaryError ? '—' : `$${this.formatNumber(summary.available)}`}</h3>
-                                </div>
-                                <div class="icon-bg-primary">
-                                    <i class="icon-lg" data-lucide="wallet"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="dashboard-card">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-start">
-                                <div>
-                                    <h6 class="card-title text-uppercase text-muted">Ingresos</h6>
-                                    <h3 class="card-text mb-0">${summaryError ? '—' : `$${this.formatNumber(summary.income)}`}</h3>
-                                </div>
-                                <div class="icon-bg-success">
-                                    <i class="icon-lg" data-lucide="trending-up"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="dashboard-card">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-start">
-                                <div>
-                                    <h6 class="card-title text-uppercase text-muted">Gastos</h6>
-                                    <h3 class="card-text mb-0">${summaryError ? '—' : `$${this.formatNumber(summary.expenses)}`}</h3>
-                                </div>
-                                <div class="icon-bg-error">
-                                    <i class="icon-lg" data-lucide="trending-down"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="dashboard-card">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-start">
-                                <div>
-                                    <h6 class="card-title text-uppercase text-muted">Balance</h6>
-                                    <h3 class="card-text mb-0">${summaryError ? '—' : `$${this.formatNumber(summary.balance)}`}</h3>
-                                </div>
-                                <div class="icon-bg-info">
-                                    <i class="icon-lg" data-lucide="scale"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
                 ${summaryError ? `<div class="alert alert-danger" role="alert">No se pudo cargar el resumen: ${summaryError}</div>` : ''}
 
-                <div class="row mb-4">
-                    <div class="col-12">
-                        <h2 class="section-title mb-3">Acciones rápidas</h2>
-                        <div class="row g-3">
-                            <div class="col-md-3">
-                                <a href="movements.html" class="btn btn-primary w-100">
-                                    <i class="me-2" data-lucide="plus"></i> Nuevo movimiento
-                                </a>
+                <!-- Stat Cards Grid -->
+                <div class="dashboard-stats-grid">
+                    <!-- Dinero disponible - Dark green card -->
+                    <div class="stat-card stat-card-primary">
+                        <div class="stat-card-header">
+                            <h6 class="stat-card-title">Dinero disponible</h6>
+                            <div class="stat-card-icon">
+                                <i data-lucide="wallet"></i>
                             </div>
-                            <div class="col-md-3">
-                                <a href="receipts.html" class="btn btn-outline w-100">
-                                    <i class="me-2" data-lucide="upload"></i> Cargar comprobante
-                                </a>
+                        </div>
+                        <div class="stat-card-value">$${this.formatNumber(availableMoney)}</div>
+                    </div>
+
+                    <!-- Ingresos - White card -->
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <h6 class="stat-card-title">Ingresos</h6>
+                            <div class="stat-card-icon">
+                                <i data-lucide="trending-up"></i>
                             </div>
-                            <div class="col-md-3">
-                                <a href="sources.html" class="btn btn-outline w-100">
-                                    <i class="me-2" data-lucide="building-2"></i> Nueva fuente
-                                </a>
+                        </div>
+                        <div class="stat-card-value text-success">+$${this.formatNumber(summary?.income || 0)}</div>
+                    </div>
+
+                    <!-- Gastos - White card -->
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <h6 class="stat-card-title">Gastos</h6>
+                            <div class="stat-card-icon">
+                                <i data-lucide="trending-down"></i>
                             </div>
-                            <div class="col-md-3">
-                                <a href="receipts.html" class="btn btn-outline w-100">
-                                    <i class="me-2" data-lucide="list-checks"></i> Revisar pendientes
-                                </a>
+                        </div>
+                        <div class="stat-card-value text-error">-$${this.formatNumber(summary?.expenses || 0)}</div>
+                    </div>
+
+                    <!-- Balance - White card -->
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <h6 class="stat-card-title">Balance</h6>
+                            <div class="stat-card-icon">
+                                <i data-lucide="scale"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value ${(summary?.balance || 0) >= 0 ? 'text-success' : 'text-error'}">$${this.formatNumber(summary?.balance || 0)}</div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions-grid">
+                    <a href="movements.html" class="quick-action-btn quick-action-btn-primary">
+                        <i data-lucide="plus"></i> Nuevo movimiento
+                    </a>
+                    <a href="receipts.html" class="quick-action-btn quick-action-btn-outline">
+                        <i data-lucide="upload"></i> Cargar comprobante
+                    </a>
+                    <a href="sources.html" class="quick-action-btn quick-action-btn-outline">
+                        <i data-lucide="building-2"></i> Nueva fuente
+                    </a>
+                    <a href="receipts.html" class="quick-action-btn quick-action-btn-outline">
+                        <i data-lucide="list-checks"></i> Revisar pendientes
+                    </a>
+                </div>
+
+                <!-- Main Content Grid -->
+                <div class="dashboard-main-grid">
+                    <!-- Recent Movements -->
+                    <div class="dashboard-card dashboard-card-large">
+                        <div class="dashboard-card-header">
+                            <h5 class="dashboard-card-title">Movimientos recientes</h5>
+                            <a href="movements.html" class="btn btn-ghost btn-sm">Ver todos</a>
+                        </div>
+                        <div class="dashboard-card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Fecha</th>
+                                            <th>Descripción</th>
+                                            <th>Fuente</th>
+                                            <th>Categoría</th>
+                                            <th class="text-end">Monto</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${this.state.errors.dashboard ? `<tr><td colspan="5" class="text-center py-4 text-danger">No se pudieron cargar los movimientos recientes.</td></tr>` : recentMovements.map((mov) => {
+                                            const sourceName = mov.source?.name || this.getSourceById(Number(mov.source_id || mov.sourceId))?.name || 'Desconocido';
+                                            const category = mov.category || this.getCategoryById(Number(mov.category_id || mov.categoryId));
+                                            const categoryName = category?.name || 'Sin categoría';
+                                            const categoryColor = category?.color || '#6c757d';
+                                            return `
+                                                <tr>
+                                                    <td>${this.formatDate(mov.operation_date || mov.date)}</td>
+                                                    <td>${mov.description || 'Sin descripción'}</td>
+                                                    <td>${sourceName}</td>
+                                                    <td>
+                                                        <span class="badge" style="background:${categoryColor};color:white;">${categoryName}</span>
+                                                    </td>
+                                                    <td class="text-end ${mov.type === 'INCOME' ? 'text-success' : 'text-error'}">
+                                                        ${mov.type === 'INCOME' ? '+' : '-'}$${this.formatNumber(mov.amount)}
+                                                    </td>
+                                                </tr>
+                                            `;
+                                        }).join('') || '<tr><td colspan="5" class="text-center py-4">No hay movimientos para mostrar.</td></tr>'}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gastos por categoría with Donut Chart -->
+                    <div class="dashboard-card">
+                        <div class="dashboard-card-header">
+                            <h5 class="dashboard-card-title">Gastos por categoría</h5>
+                        </div>
+                        <div class="dashboard-card-body">
+                            <div class="donut-chart-container" id="category-donut-chart">
+                                ${this.state.dashboard?.category_distribution?.length ? `
+                                    <canvas id="category-donut-canvas" width="200" height="200"></canvas>
+                                    <div class="donut-center">
+                                        <div class="donut-center-value">${this.state.dashboard.category_distribution.reduce((sum, c) => sum + (c.amount || 0), 0) > 0 ? this.state.dashboard.category_distribution[0].percentage + '%' : '0%'}</div>
+                                        <div class="donut-center-label">del total</div>
+                                    </div>
+                                ` : '<p class="text-muted text-center mb-0 py-4">No hay datos de gastos para este período.</p>'}
+                            </div>
+                            <div class="donut-legend mt-3">
+                                ${this.state.dashboard?.category_distribution?.length ? this.state.dashboard.category_distribution.map(cat => `
+                                    <div class="donut-legend-item d-flex align-items-center gap-2 mb-2">
+                                        <span class="donut-legend-color" style="background:${cat.color || '#6c757d'};"></span>
+                                        <span class="donut-legend-name flex-grow-1">${cat.category}</span>
+                                        <span class="donut-legend-amount">$${this.formatNumber(cat.amount)}</span>
+                                        <span class="donut-legend-pct text-muted">${cat.percentage}%</span>
+                                    </div>
+                                `).join('') : ''}
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="row">
-                    <div class="col-lg-8">
-                        <div class="card">
-                            <div class="card-header d-flex justify-content-between align-items-center">
-                                <h5 class="card-title mb-0">Movimientos recientes</h5>
-                                <a href="movements.html" class="btn btn-outline btn-sm">Ver todos</a>
-                            </div>
-                            <div class="card-body p-0">
-                                <div class="table-responsive">
-                                    <table class="table table-hover mb-0">
-                                        <thead>
-                                            <tr>
-                                                <th>Fecha</th>
-                                                <th>Descripción</th>
-                                                <th>Fuente</th>
-                                                <th>Categoría</th>
-                                                <th>Monto</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            ${this.state.errors.dashboard ? `<tr><td colspan="5" class="text-center py-4 text-danger">No se pudieron cargar los movimientos recientes.</td></tr>` : recentMovements.map((mov) => {
-                                                const sourceName = mov.source?.name || this.getSourceById(Number(mov.source_id || mov.sourceId))?.name || 'Desconocido';
-                                                const category = mov.category || this.getCategoryById(Number(mov.category_id || mov.categoryId));
-                                                const categoryName = category?.name || 'Sin categoría';
-                                                const categoryColor = category?.color || '#6c757d';
-                                                return `
-                                                    <tr>
-                                                        <td>${this.formatDate(mov.operation_date || mov.date)}</td>
-                                                        <td>${mov.description || 'Sin descripción'}</td>
-                                                        <td>${sourceName}</td>
-                                                        <td>
-                                                            <span class="badge" style="background:${categoryColor};color:white;">${categoryName}</span>
-                                                        </td>
-                                                        <td class="text-end ${mov.type === 'INCOME' ? 'text-success' : 'text-error'}">
-                                                            ${mov.type === 'INCOME' ? '+' : '-'}$${this.formatNumber(mov.amount)}
-                                                        </td>
-                                                    </tr>
-                                                `;
-                                            }).join('') || '<tr><td colspan="5" class="text-center py-4">No hay movimientos para mostrar.</td></tr>'}
-                                        </tbody>
-                                    </table>
+                <!-- Bottom Row: Saldos por fuente + Resumen del período -->
+                <div class="dashboard-bottom-grid">
+                    <!-- Saldos por fuente -->
+                    <div class="dashboard-card">
+                        <div class="dashboard-card-header">
+                            <h5 class="dashboard-card-title">Saldos por fuente</h5>
+                        </div>
+                        <div class="dashboard-card-body">
+                            ${(this.state.dashboard?.sources || []).length ? (this.state.dashboard?.sources || []).map(source => `
+                                <div class="source-balance-item d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i data-lucide="${source.type === 'BANK' ? 'building-2' : source.type === 'CREDIT_CARD' ? 'credit-card' : source.type === 'CASH' ? 'banknote' : 'wallet'}" class="text-muted"></i>
+                                        <span>${source.name}</span>
+                                    </div>
+                                    <div class="text-end ${(source.current_balance ?? source.initial_balance ?? 0) >= 0 ? 'text-success' : 'text-error'} fw-medium">
+                                        $${this.formatNumber(Math.abs(source.current_balance ?? source.initial_balance ?? 0))}
+                                    </div>
                                 </div>
-                            </div>
+                            `).join('') : '<p class="text-muted mb-0">No hay fuentes configuradas.</p>'}
                         </div>
                     </div>
-                    <div class="col-lg-4">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title mb-0">Gastos por categoría</h5>
-                            </div>
-                            <div class="card-body">
-                                ${categoryDistribution.length ? categoryDistribution.map(cat => `
-                                    <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <div>
-                                            <span class="badge me-2" style="background:${cat.color || '#6c757d'};color:white;">${cat.category}</span>
-                                        </div>
-                                        <div class="text-end">
-                                            <div>$${this.formatNumber(cat.amount)}</div>
-                                            <small class="text-muted">${cat.percentage}%</small>
-                                        </div>
-                                    </div>
-                                `).join('') : '<p class="text-muted mb-0">No hay datos de gastos para este período.</p>'}
-                            </div>
-                        </div>
-                    </div>
-                </div>
 
-                <div class="row mt-4">
-                    <div class="col-lg-6">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title mb-0">Saldos por fuente</h5>
-                            </div>
-                            <div class="card-body">
-                                ${(this.state.dashboard?.sources || []).length ? (this.state.dashboard?.sources || []).map(source => `
-                                    <div class="d-flex justify-content-between align-items-center mb-2 p-2 border-bottom">
-                                        <div>
-                                            <i class="me-2" data-lucide="${source.type === 'BANK' ? 'building-2' : source.type === 'CREDIT_CARD' ? 'credit-card' : source.type === 'CASH' ? 'banknote' : 'wallet'}"></i>
-                                            <span>${source.name}</span>
-                                        </div>
-                                        <div class="text-end ${(source.current_balance ?? source.initial_balance ?? 0) >= 0 ? 'text-success' : 'text-error'}">
-                                            $${this.formatNumber(Math.abs(source.current_balance ?? source.initial_balance ?? 0))}
-                                        </div>
-                                    </div>
-                                `).join('') : '<p class="text-muted mb-0">No hay fuentes configuradas.</p>'}
-                            </div>
+                    <!-- Resumen del período - Beige card -->
+                    <div class="dashboard-card dashboard-card-beige">
+                        <div class="dashboard-card-header">
+                            <h5 class="dashboard-card-title">Resumen del período</h5>
                         </div>
-                    </div>
-                    <div class="col-lg-6">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title mb-0">Resumen del período</h5>
-                            </div>
-                            <div class="card-body">
-                                <div class="row text-center">
-                                    <div class="col-4">
-                                        <div class="text-success">+$${this.formatNumber(summary?.income || 0)}</div>
-                                        <small class="text-muted">Ingresos</small>
-                                    </div>
-                                    <div class="col-4">
-                                        <div class="text-error">-$${this.formatNumber(summary?.expenses || 0)}</div>
-                                        <small class="text-muted">Gastos</small>
-                                    </div>
-                                    <div class="col-4">
-                                        <div class="${(summary?.balance || 0) >= 0 ? 'text-success' : 'text-error'}">$${this.formatNumber(summary?.balance || 0)}</div>
-                                        <small class="text-muted">Balance</small>
-                                    </div>
+                        <div class="dashboard-card-body">
+                            <div class="row text-center g-0">
+                                <div class="col-4 border-end">
+                                    <div class="text-success fw-bold fs-5">+$${this.formatNumber(summary?.income || 0)}</div>
+                                    <small class="text-muted d-block">Ingresos</small>
+                                </div>
+                                <div class="col-4 border-end">
+                                    <div class="text-error fw-bold fs-5">-$${this.formatNumber(summary?.expenses || 0)}</div>
+                                    <small class="text-muted d-block">Gastos</small>
+                                </div>
+                                <div class="col-4">
+                                    <div class="${(summary?.balance || 0) >= 0 ? 'text-success' : 'text-error'} fw-bold fs-5">$${this.formatNumber(summary?.balance || 0)}</div>
+                                    <small class="text-muted d-block">Balance</small>
                                 </div>
                             </div>
                         </div>
@@ -1266,35 +1620,64 @@ class PecusApp {
 
     getMovementsContent() {
         const movements = this.state.movements || [];
+        const currentPage = this.state.movementsPage || 1;
+        const totalPages = this.state.movementsTotalPages || 1;
+        const hasMovements = movements.length > 0;
 
         return `
             <div class="container">
-                <div class="dashboard-header mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <h1 class="dashboard-title mb-0">Movimientos</h1>
-                    <button type="button" class="btn btn-primary" id="movement-create-btn" data-bs-toggle="modal" data-bs-target="#movement-create-modal">
-                        <i class="me-2" data-lucide="plus"></i> Nuevo movimiento
+                <!-- Breadcrumb -->
+                <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+                    <span class="breadcrumb-text">PECUS / Movimientos</span>
+                </nav>
+                <div class="breadcrumb-separator"></div>
+
+                <!-- Page Header -->
+                <header class="page-header">
+                    <h1 class="page-title">Movimientos</h1>
+                    <p class="page-subtitle">Todos tus ingresos y gastos, en un mismo lugar.</p>
+                </header>
+
+                <!-- Nuevo movimiento button -->
+                <div class="page-actions">
+                    <button type="button" class="btn btn-primary btn-icon-text" id="movement-create-btn" data-bs-toggle="modal" data-bs-target="#movement-create-modal">
+                        <i data-lucide="plus" class="btn-icon"></i>
+                        <span>Nuevo movimiento</span>
                     </button>
                 </div>
 
-                <div class="row mb-4">
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-body">
-                                <form id="movements-filter-form" class="row g-3">
-                                    <div class="col-md-3">
-                                        <label for="movement-search" class="form-label">Buscar</label>
-                                        <input type="text" class="form-control" id="movement-search" name="search" placeholder="Descripción...">
+                <!-- Filter Section -->
+                <section class="filter-section">
+                    <div class="filter-card">
+                        <h2 class="filter-title">Filtrar movimientos</h2>
+                        <form id="movements-filter-form" class="filter-form">
+                            <div class="filter-row">
+                                <!-- Buscar -->
+                                <div class="filter-field filter-field-search">
+                                    <label for="movement-search" class="filter-label">Buscar</label>
+                                    <div class="filter-input-wrapper">
+                                        <input type="text" class="filter-input" id="movement-search" name="search" placeholder="Descripción...">
+                                        <i data-lucide="search" class="filter-icon filter-icon-search"></i>
                                     </div>
-                                    <div class="col-md-2">
-                                        <label for="movement-category" class="form-label">Categoría</label>
-                                        <select class="form-select" id="movement-category" name="category_id">
+                                </div>
+
+                                <!-- Categoría -->
+                                <div class="filter-field">
+                                    <label for="movement-category" class="filter-label">Categoría</label>
+                                    <div class="filter-select-wrapper">
+                                        <select class="filter-select" id="movement-category" name="category_id">
                                             <option value="">Todas</option>
                                             ${this.state.categories.map(cat => `<option value="${cat.id}">${cat.name}</option>`).join('')}
                                         </select>
+                                        <i data-lucide="chevron-down" class="filter-icon filter-icon-chevron"></i>
                                     </div>
-                                    <div class="col-md-2">
-                                        <label for="movement-type" class="form-label">Tipo</label>
-                                        <select class="form-select" id="movement-type" name="type">
+                                </div>
+
+                                <!-- Tipo -->
+                                <div class="filter-field">
+                                    <label for="movement-type" class="filter-label">Tipo</label>
+                                    <div class="filter-select-wrapper">
+                                        <select class="filter-select" id="movement-type" name="type">
                                             <option value="">Todos</option>
                                             <option value="INCOME">Ingresos</option>
                                             <option value="EXPENSE">Gastos</option>
@@ -1302,92 +1685,152 @@ class PecusApp {
                                             <option value="EXTERNAL_TRANSFER">Transferencias externas</option>
                                             <option value="REFUND">Reintegros</option>
                                         </select>
+                                        <i data-lucide="chevron-down" class="filter-icon filter-icon-chevron"></i>
                                     </div>
-                                    <div class="col-md-2">
-                                        <label for="movement-source" class="form-label">Fuente</label>
-                                        <select class="form-select" id="movement-source" name="source_id">
+                                </div>
+
+                                <!-- Fuente -->
+                                <div class="filter-field">
+                                    <label for="movement-source" class="filter-label">Fuente</label>
+                                    <div class="filter-select-wrapper">
+                                        <select class="filter-select" id="movement-source" name="source_id">
                                             <option value="">Todas</option>
                                             ${this.state.sources.map(src => `<option value="${src.id}">${src.name}</option>`).join('')}
                                         </select>
+                                        <i data-lucide="chevron-down" class="filter-icon filter-icon-chevron"></i>
                                     </div>
-                                    <div class="col-md-1">
-                                        <label for="movement-date-from" class="form-label">Desde</label>
-                                        <input type="date" class="form-control" id="movement-date-from" name="date_from">
-                                    </div>
-                                    <div class="col-md-1">
-                                        <label for="movement-date-to" class="form-label">Hasta</label>
-                                        <input type="date" class="form-control" id="movement-date-to" name="date_to">
-                                    </div>
-                                    <div class="col-12">
-                                        <div class="d-flex gap-2">
-                                            <button type="submit" class="btn btn-primary">
-                                                <i class="me-2" data-lucide="filter"></i> Filtrar
-                                            </button>
-                                            <button type="button" class="btn btn-outline" id="movements-clear-filters">
-                                                <i class="me-2" data-lucide="x"></i> Limpiar
-                                            </button>
-                                        </div>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                                </div>
 
-                <div class="row">
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title mb-0">Lista de movimientos</h5>
-                            </div>
-                            <div class="card-body">
-                                <div class="table-responsive">
-                                    <table class="table table-hover">
-                                        <thead>
-                                            <tr>
-                                                <th>Fecha</th>
-                                                <th>Descripción</th>
-                                                <th>Fuente</th>
-                                                <th>Categoría</th>
-                                                <th>Tipo</th>
-                                                <th>Monto</th>
-                                                <th class="text-end">Acciones</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            ${this.state.errors.movements ? `<tr><td colspan="7" class="text-center py-4 text-danger">No se pudieron cargar los movimientos.</td></tr>` : movements.map((mov) => {
-                                                const sourceName = mov.source?.name || this.getSourceById(Number(mov.source_id || mov.sourceId))?.name || 'Desconocido';
-                                                const category = mov.category || this.getCategoryById(Number(mov.category_id || mov.categoryId));
-                                                const categoryName = category?.name || 'Sin categoría';
-                                                const categoryColor = category?.color || '#6c757d';
-                                                return `
-                                                    <tr>
-                                                        <td>${this.formatDate(mov.operation_date || mov.date)}</td>
-                                                        <td>${mov.description || 'Sin descripción'}</td>
-                                                        <td>${sourceName}</td>
-                                                        <td><span class="badge" style="background:${categoryColor};color:white;">${categoryName}</span></td>
-                                                        <td><span class="badge bg-${mov.type === 'INCOME' ? 'success' : mov.type === 'EXPENSE' ? 'danger' : 'info'}">${this.getMovementTypeLabel(mov.type)}</span></td>
-                                                        <td class="text-end ${mov.type === 'INCOME' ? 'text-success' : 'text-error'}">${mov.type === 'INCOME' ? '+' : '-'}$${this.formatNumber(mov.amount)}</td>
-                                                        <td class="text-end">
-                                                            <div class="btn-group btn-group-sm" role="group">
-                                                                <button type="button" class="btn btn-outline" data-movement-edit="${mov.id}" title="Editar">
-                                                                    <i data-lucide="edit-2"></i>
-                                                                </button>
-                                                                <button type="button" class="btn btn-outline text-error" data-movement-delete="${mov.id}" title="Eliminar">
-                                                                    <i data-lucide="trash-2"></i>
-                                                                </button>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                `;
-                                            }).join('') || '<tr><td colspan="7" class="text-center py-4">No hay movimientos para mostrar.</td></tr>'}
-                                        </tbody>
-                                    </table>
+                                <!-- Desde -->
+                                <div class="filter-field">
+                                    <label for="movement-date-from" class="filter-label">Desde</label>
+                                    <div class="filter-input-wrapper">
+                                        <input type="date" class="filter-input" id="movement-date-from" name="date_from">
+                                        <i data-lucide="calendar" class="filter-icon filter-icon-calendar"></i>
+                                    </div>
+                                </div>
+
+                                <!-- Hasta -->
+                                <div class="filter-field">
+                                    <label for="movement-date-to" class="filter-label">Hasta</label>
+                                    <div class="filter-input-wrapper">
+                                        <input type="date" class="filter-input" id="movement-date-to" name="date_to">
+                                        <i data-lucide="calendar" class="filter-icon filter-icon-calendar"></i>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+
+                            <div class="filter-actions">
+                                <button type="submit" class="btn btn-filter" id="movements-filter-btn">
+                                    <i data-lucide="filter" class="btn-icon"></i>
+                                    <span>Filtrar</span>
+                                </button>
+                                <button type="button" class="btn btn-clear" id="movements-clear-filters">
+                                    <i data-lucide="x" class="btn-icon"></i>
+                                    <span>Limpiar</span>
+                                </button>
+                            </div>
+                        </form>
                     </div>
-                </div>
+                </section>
+
+                <!-- Movements List -->
+                <section class="movements-section">
+                    <div class="movements-card">
+                        <div class="movements-header">
+                            <h2 class="movements-title">Lista de movimientos</h2>
+                            <span class="movements-count">${hasMovements ? `${movements.length} movimiento${movements.length !== 1 ? 's' : ''}` : '0 movimientos'}</span>
+                        </div>
+
+                        ${hasMovements ? `
+                        <div class="movements-table-wrapper">
+                            <table class="movements-table" role="table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Fecha</th>
+                                        <th scope="col">Descripción</th>
+                                        <th scope="col">Fuente</th>
+                                        <th scope="col">Categoría</th>
+                                        <th scope="col">Tipo</th>
+                                        <th scope="col" class="text-end">Monto</th>
+                                        <th scope="col" class="text-end" style="width: 110px;">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${movements.map((mov, index) => {
+                                        const sourceName = mov.source?.name || this.getSourceById(Number(mov.source_id || mov.sourceId))?.name || 'Desconocido';
+                                        const category = mov.category || this.getCategoryById(Number(mov.category_id || mov.categoryId));
+                                        const categoryName = category?.name || 'Sin categoría';
+                                        const categoryColor = category?.color || '#6c757d';
+                                        const typeLabel = this.getMovementTypeLabel(mov.type);
+                                        const isExpense = mov.type === 'EXPENSE';
+                                        const isIncome = mov.type === 'INCOME';
+                                        const rowSeparator = index < movements.length - 1 ? '<tr class="movements-row-separator"><td colspan="7"><div class="row-separator"></div></td></tr>' : '';
+                                        return `
+                                            <tr class="movements-row">
+                                                <td>${this.formatDate(mov.operation_date || mov.date)}</td>
+                                                <td>${mov.description || 'Sin descripción'}</td>
+                                                <td>${sourceName}</td>
+                                                <td>
+                                                    <span class="category-badge" style="background:${categoryColor};color:white;">${categoryName}</span>
+                                                </td>
+                                                <td>
+                                                    <span class="type-badge ${isExpense ? 'type-badge-expense' : isIncome ? 'type-badge-income' : 'type-badge-other'}">${typeLabel}</span>
+                                                </td>
+                                                <td class="text-end ${isIncome ? 'text-success' : isExpense ? 'text-error' : ''}">
+                                                    ${isIncome ? '+' : isExpense ? '-' : ''}$${this.formatNumber(mov.amount)}
+                                                </td>
+                                                <td class="text-end">
+                                                    <div class="table-actions">
+                                                        <button type="button" class="table-action-btn edit" data-movement-edit="${mov.id}" title="Editar" aria-label="Editar movimiento">
+                                                            <i data-lucide="edit-2" class="table-action-icon"></i>
+                                                        </button>
+                                                        <button type="button" class="table-action-btn delete" data-movement-delete="${mov.id}" title="Eliminar" aria-label="Eliminar movimiento">
+                                                            <i data-lucide="trash-2" class="table-action-icon"></i>
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            ${rowSeparator}
+                                        `;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        ${totalPages > 1 ? `
+                        <div class="movements-pagination">
+                            <nav aria-label="Paginación de movimientos">
+                                <ul class="pagination-custom">
+                                    <li class="pagination-item ${currentPage === 1 ? 'disabled' : ''}" data-page="${currentPage - 1}" aria-label="Anterior">
+                                        <i data-lucide="chevron-left" class="pagination-icon"></i>
+                                    </li>
+                                    ${this.getPaginationPages(currentPage, totalPages).map(page => `
+                                        <li class="pagination-item ${page === currentPage ? 'active' : ''} ${page === '...' ? 'pagination-ellipsis' : ''}" data-page="${page}" ${page === '...' ? 'aria-hidden="true"' : ''}>
+                                            ${page === '...' ? '<span>…</span>' : page}
+                                        </li>
+                                    `).join('')}
+                                    <li class="pagination-item ${currentPage === totalPages ? 'disabled' : ''}" data-page="${currentPage + 1}" aria-label="Siguiente">
+                                        <i data-lucide="chevron-right" class="pagination-icon"></i>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                        ` : ''}
+                        ` : `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">
+                                <i data-lucide="list"></i>
+                            </div>
+                            <h6 class="empty-state-title">No hay movimientos</h6>
+                            <p class="empty-state-description">No se encontraron movimientos con los filtros actuales.</p>
+                            <button type="button" class="btn btn-primary" id="movement-create-btn-empty" data-bs-toggle="modal" data-bs-target="#movement-create-modal">
+                                <i class="me-2" data-lucide="plus"></i> Crear primer movimiento
+                            </button>
+                        </div>
+                        `}
+                    </div>
+                </section>
 
                 <!-- Create Movement Modal -->
                 <div class="modal fade" id="movement-create-modal" tabindex="-1" aria-labelledby="movement-create-modal-label" aria-hidden="true">
@@ -1567,250 +2010,297 @@ class PecusApp {
         const extracted = legacyProcessed ? {} : (pendingReceipt?.extracted_data || {});
 
         return `
-            <div class="container">
-                <div class="dashboard-header mb-4">
-                    <h1 class="dashboard-title">Comprobantes</h1>
-                </div>
+            <div class="container receipts-page">
+                <!-- Breadcrumb -->
+                <nav class="receipts-breadcrumb" aria-label="breadcrumb">
+                    <span class="breadcrumb-item">PECUS</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-item breadcrumb-current">Comprobantes</span>
+                </nav>
 
-                <div class="row mb-4">
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-body">
-                                <form id="receipt-upload-form">
-                                    <div class="mb-3">
-                                        <label for="receipt-file" class="form-label">Seleccionar comprobante</label>
-                                        <input class="form-control" type="file" id="receipt-file" accept=".jpg,.jpeg,.png,.pdf">
-                                        <div class="form-text">Formatos permitidos: JPG, PNG, PDF. Máximo 10MB.</div>
+                <!-- Page Header -->
+                <header class="receipts-header">
+                    <h1 class="receipts-title">Comprobantes</h1>
+                    <p class="receipts-subtitle">Del comprobante al movimiento, con todo en orden.</p>
+                </header>
+
+                <div class="receipts-grid">
+                    <!-- Left Panel: Seleccionar comprobante -->
+                    <section class="receipts-upload-card">
+                        <h2 class="receipts-section-title">Seleccionar comprobante</h2>
+
+                        <div class="receipts-drop-zone" id="receipt-drop-zone">
+                            <div class="receipts-file-icon" data-lucide="file"></div>
+                            <button type="button" class="receipts-select-file-btn" id="receipt-select-file-btn">
+                                <span data-lucide="file" class="receipts-btn-icon"></span>
+                                <span>Seleccionar archivo</span>
+                            </button>
+                            <input type="file" id="receipt-file-input" accept=".jpg,.jpeg,.png,.pdf" class="receipts-file-input" hidden>
+                            <p class="receipts-no-files">Sin archivos seleccionados</p>
+                            <p class="receipts-file-hint">Formatos permitidos: JPG, PNG, PDF. Máximo 10MB.</p>
+                        </div>
+
+                        <button type="button" class="receipts-upload-btn" id="receipt-upload-btn" disabled>
+                            <span data-lucide="upload" class="receipts-btn-icon"></span>
+                            <span>Subir comprobante</span>
+                        </button>
+                    </section>
+
+                    <!-- Right Panel: Completar datos manualmente -->
+                    ${pendingReceipt ? `
+                    <section class="receipts-review-card">
+                        <h2 class="receipts-section-title">Completar datos manualmente</h2>
+
+                        <div class="receipts-alert">
+                            <span>PECUS guardó el archivo, pero todavía no extrae información. Revisá el comprobante y cargá sus datos.</span>
+                        </div>
+
+                        <button type="button" class="receipts-open-file-btn" data-receipt-file="${pendingReceipt.id}">
+                            <span data-lucide="file-text" class="receipts-btn-icon"></span>
+                            <span>Abrir comprobante</span>
+                        </button>
+
+                        <form id="receipt-review-form" data-receipt-id="${pendingReceipt.id}" class="receipts-review-form">
+                            <div class="receipts-form-row">
+                                <div class="receipts-form-group">
+                                    <label class="receipts-form-label">Monto</label>
+                                    <input id="review-amount" type="number" min="0.01" step="0.01" required class="receipts-form-control" value="${extracted.amount ?? ''}">
+                                </div>
+                                <div class="receipts-form-group">
+                                    <label class="receipts-form-label">Fecha</label>
+                                    <div class="receipts-date-wrapper">
+                                        <input id="review-date" type="text" required class="receipts-form-control" placeholder="dd/mm/aaaa" value="${extracted.date ? this.formatDateForInput(extracted.date) : ''}" autocomplete="off">
+                                        <span data-lucide="calendar" class="receipts-date-icon"></span>
                                     </div>
-                                    <button type="submit" class="btn btn-primary w-100">
-                                        <i class="me-2" data-lucide="upload"></i> Subir comprobante
-                                    </button>
-                                </form>
+                                </div>
+                                <div class="receipts-form-group">
+                                    <label class="receipts-form-label">Comercio</label>
+                                    <input id="review-merchant" class="receipts-form-control" value="${extracted.merchant || ''}">
+                                </div>
+                                <div class="receipts-form-group">
+                                    <label class="receipts-form-label">Moneda</label>
+                                    <input id="review-currency" maxlength="3" required class="receipts-form-control" placeholder="Ej.: ARS" value="${extracted.currency || ''}">
+                                </div>
                             </div>
-                        </div>
-                    </div>
+
+                            <div class="receipts-form-row">
+                                <div class="receipts-form-group receipts-form-group-full">
+                                    <label class="receipts-form-label">Descripción</label>
+                                    <input id="review-description" class="receipts-form-control" value="${extracted.description || ''}">
+                                </div>
+                            </div>
+
+                            <div class="receipts-form-row">
+                                <div class="receipts-form-group">
+                                    <label class="receipts-form-label">Tipo</label>
+                                    <select id="review-operation-type" class="receipts-form-select" required>
+                                        <option value="" ${extracted.operation_type ? '' : 'selected'}>Seleccioná un tipo</option>
+                                        <option value="EXPENSE" ${extracted.operation_type === 'EXPENSE' ? 'selected' : ''}>Gasto</option>
+                                        <option value="INCOME" ${extracted.operation_type === 'INCOME' ? 'selected' : ''}>Ingreso</option>
+                                    </select>
+                                </div>
+                                <div class="receipts-form-group">
+                                    <label class="receipts-form-label">Fuente</label>
+                                    <select id="review-source" class="receipts-form-select" required>
+                                        <option value="">Seleccioná una fuente</option>
+                                        ${this.state.sources.map((source) => `<option value="${source.id}" ${Number(extracted.source_id) === Number(source.id) ? 'selected' : ''}>${source.name}</option>`).join('')}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="receipts-form-row">
+                                <div class="receipts-form-group receipts-form-group-full">
+                                    <label class="receipts-form-label">Categoría</label>
+                                    <select id="review-category" class="receipts-form-select" required>
+                                        <option value="">Seleccioná una categoría</option>
+                                        ${this.state.categories.map((category) => `<option value="${category.id}" ${Number(extracted.category_id) === Number(category.id) ? 'selected' : ''}>${category.name}</option>`).join('')}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="receipts-form-actions">
+                                <button type="submit" class="receipts-save-btn">Guardar revisión</button>
+                                ${pendingReceipt.status === 'REQUIRES_REVIEW' ? `<button type="button" class="receipts-create-movement-btn" id="receipt-confirm-button" data-receipt-id="${pendingReceipt.id}">Crear movimiento</button>` : ''}
+                            </div>
+                        </form>
+                    </section>
+                    ` : `
+                    <section class="receipts-review-card receipts-review-card-empty">
+                        <h2 class="receipts-section-title">Completar datos manualmente</h2>
+                        <p class="receipts-empty-state">Sube un comprobante para completar sus datos.</p>
+                    </section>
+                    `}
                 </div>
 
-                ${pendingReceipt ? `
-                    <div class="row mb-4">
-                        <div class="col-12">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h5 class="card-title mb-0">Completar datos manualmente</h5>
-                                </div>
-                                <div class="card-body">
-                                    <p class="text-muted">PECUS guardó el archivo, pero todavía no extrae información. Revisá el comprobante y cargá sus datos.</p>
-                                    <button type="button" class="btn btn-outline btn-sm mb-3" data-receipt-file="${pendingReceipt.id}">Abrir ${pendingReceipt.file_name}</button>
-                                    <form id="receipt-review-form" data-receipt-id="${pendingReceipt.id}">
-                                        <div class="row g-3">
-                                            <div class="col-md-3">
-                                                <label class="form-label">Monto</label>
-                                                <input id="review-amount" type="number" min="0.01" step="0.01" required class="form-control" value="${extracted.amount ?? ''}">
-                                            </div>
-                                            <div class="col-md-3">
-                                                <label class="form-label">Fecha</label>
-                                                <input id="review-date" type="date" required class="form-control" value="${extracted.date || ''}">
-                                            </div>
-                                            <div class="col-md-3">
-                                                <label class="form-label">Comercio</label>
-                                                <input id="review-merchant" class="form-control" value="${extracted.merchant || ''}">
-                                            </div>
-                                            <div class="col-md-3">
-                                                <label class="form-label">Moneda</label>
-                                                <input id="review-currency" maxlength="3" required class="form-control" placeholder="Ej.: ARS" value="${extracted.currency || ''}">
-                                            </div>
-                                            <div class="col-md-6">
-                                                <label class="form-label">Descripción</label>
-                                                <input id="review-description" class="form-control" value="${extracted.description || ''}">
-                                            </div>
-                                            <div class="col-md-3">
-                                                <label class="form-label">Tipo</label>
-                                                <select id="review-operation-type" class="form-select" required>
-                                                    <option value="" ${extracted.operation_type ? '' : 'selected'}>Seleccioná un tipo</option>
-                                                    <option value="EXPENSE" ${extracted.operation_type === 'EXPENSE' ? 'selected' : ''}>Gasto</option>
-                                                    <option value="INCOME" ${extracted.operation_type === 'INCOME' ? 'selected' : ''}>Ingreso</option>
-                                                </select>
-                                            </div>
-                                            <div class="col-md-3">
-                                                <label class="form-label">Fuente</label>
-                                                <select id="review-source" class="form-select" required>
-                                                    <option value="">Seleccioná una fuente</option>
-                                                    ${this.state.sources.map((source) => `<option value="${source.id}" ${Number(extracted.source_id) === Number(source.id) ? 'selected' : ''}>${source.name}</option>`).join('')}
-                                                </select>
-                                            </div>
-                                            <div class="col-md-3">
-                                                <label class="form-label">Categoría</label>
-                                                <select id="review-category" class="form-select" required>
-                                                    <option value="">Seleccioná una categoría</option>
-                                                    ${this.state.categories.map((category) => `<option value="${category.id}" ${Number(extracted.category_id) === Number(category.id) ? 'selected' : ''}>${category.name}</option>`).join('')}
-                                                </select>
-                                            </div>
-                                        </div>
-                                        <div class="d-flex gap-2 mt-3">
-                                            <button type="submit" class="btn btn-primary">Guardar revisión</button>
-                                            ${pendingReceipt.status === 'REQUIRES_REVIEW' ? `<button type="button" class="btn btn-success" id="receipt-confirm-button" data-receipt-id="${pendingReceipt.id}">Crear movimiento</button>` : ''}
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                ` : ''}
+                <!-- Comprobantes recientes -->
+                <section class="receipts-list-card">
+                    <h2 class="receipts-section-title">Comprobantes recientes</h2>
 
-                <div class="row">
-                    <div class="col-12">
-                        ${this.state.errors.receipts ? `<div class="alert alert-danger">No se pudieron cargar los comprobantes: ${this.state.errors.receipts}</div>` : ''}
-                        <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title mb-0">Comprobantes recientes</h5>
-                            </div>
-                            <div class="card-body">
-                                <div class="table-responsive">
-                                    <table class="table table-hover">
-                                        <thead>
-                                            <tr>
-                                                <th>Fecha</th>
-                                                <th>Comercio</th>
-                                                <th>Monto</th>
-                                                <th>Estado</th>
-                                                <th>Archivo</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            ${receipts.length ? receipts.map((receipt) => `
-                                                <tr>
-                                                    <td>${this.formatDate(receipt.created_at)}</td>
-                                                    <td>${receipt.extracted_data?.merchant || receipt.file_name || 'Sin nombre'}</td>
-                                                    <td>${receipt.extracted_data?.amount ? `$${this.formatNumber(Number(receipt.extracted_data.amount))}` : 'Pendiente de carga manual'}</td>
-                                                    <td><span class="badge bg-${receipt.status === 'CONFIRMED' ? 'success' : 'secondary'}">${receipt.status === 'CONFIRMED' ? 'Movimiento creado' : receipt.status === 'REQUIRES_REVIEW' ? 'Revisión manual completa' : ['PROCESSING', 'PROCESSED'].includes(receipt.status) ? 'Requiere nueva revisión manual' : 'Archivo recibido'}</span></td>
-                                                    <td><button type="button" class="btn btn-outline btn-sm" data-receipt-file="${receipt.id}">Abrir archivo</button></td>
-                                                </tr>
-                                            `).join('') : '<tr><td colspan="5" class="text-center py-4">Todavía no hay comprobantes cargados.</td></tr>'}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
+                    ${this.state.errors.receipts ? `<div class="alert alert-danger">No se pudieron cargar los comprobantes: ${this.state.errors.receipts}</div>` : ''}
+
+                    <div class="receipts-table-wrapper">
+                        <table class="receipts-table">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Comercio</th>
+                                    <th>Monto</th>
+                                    <th>Estado</th>
+                                    <th>Archivo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${receipts.length ? receipts.map((receipt) => {
+                                    let statusText, statusClass;
+                                    switch (receipt.status) {
+                                        case 'CONFIRMED':
+                                            statusText = 'Movimiento creado';
+                                            statusClass = 'receipts-status-confirmed';
+                                            break;
+                                        case 'REQUIRES_REVIEW':
+                                            statusText = 'Revisión manual completa';
+                                            statusClass = 'receipts-status-review';
+                                            break;
+                                        case 'PROCESSING':
+                                        case 'PROCESSED':
+                                            statusText = 'Requiere nueva revisión manual';
+                                            statusClass = 'receipts-status-processing';
+                                            break;
+                                        default:
+                                            statusText = 'Archivo recibido';
+                                            statusClass = 'receipts-status-received';
+                                    }
+                                    const merchant = receipt.extracted_data?.merchant || receipt.file_name || 'Sin nombre';
+                                    const amount = receipt.extracted_data?.amount ? `$${this.formatNumber(Number(receipt.extracted_data.amount))}` : 'Pendiente de carga manual';
+                                    const date = this.formatDate(receipt.created_at);
+
+                                    return `
+                                        <tr>
+                                            <td>${date}</td>
+                                            <td>${merchant}</td>
+                                            <td>${amount}</td>
+                                            <td><span class="receipts-status-badge ${statusClass}">${statusText}</span></td>
+                                            <td><button type="button" class="receipts-open-btn" data-receipt-file="${receipt.id}"><span data-lucide="external-link" class="receipts-btn-icon"></span>Abrir archivo</button></td>
+                                        </tr>
+                                    `;
+                                }).join('') : '<tr><td colspan="5" class="receipts-empty-row">Todavía no hay comprobantes cargados.</td></tr>'}
+                            </tbody>
+                        </table>
                     </div>
-                </div>
+                </section>
             </div>
         `;
     }
 
+    formatDateForInput(dateStr) {
+        // Convert YYYY-MM-DD to dd/mm/yyyy
+        if (!dateStr) return '';
+        const parts = dateStr.split('-');
+        if (parts.length === 3) {
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+        return dateStr;
+    }
+
     getSourcesContent() {
+        const sources = this.state.sources || [];
+
         return `
-            <div class="container">
-                <div class="dashboard-header mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <h1 class="dashboard-title mb-0">Fuentes</h1>
-                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#source-create-modal">
-                        <i class="me-2" data-lucide="plus"></i> Nueva fuente
+            <div class="container sources-page">
+                <!-- Breadcrumb -->
+                <nav class="sources-breadcrumb" aria-label="breadcrumb">
+                    <span class="breadcrumb-item">PECUS</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-item breadcrumb-current">Fuentes</span>
+                </nav>
+
+                <!-- Page Header -->
+                <header class="sources-header">
+                    <div class="sources-header-info">
+                        <h1 class="sources-title">Fuentes</h1>
+                        <p class="sources-subtitle">Tu dinero, en cada uno de sus lugares.</p>
+                    </div>
+                    <button type="button" class="sources-new-btn" id="sources-new-btn" data-bs-toggle="modal" data-bs-target="#source-create-modal">
+                        <span data-lucide="plus" class="sources-btn-icon"></span>
+                        <span>Nueva fuente</span>
                     </button>
-                </div>
+                </header>
 
-                <div class="row mb-4">
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title mb-0">Agregar fuente</h5>
-                            </div>
-                            <div class="card-body">
-                                <form id="source-create-form" class="row g-3">
-                                    <div class="col-md-3"><label for="source-name" class="form-label">Nombre</label><input id="source-name" class="form-control" name="name" required maxlength="255"></div>
-                                    <div class="col-md-3"><label for="source-type" class="form-label">Tipo</label><select id="source-type" class="form-select" name="type" required><option value="">Seleccioná un tipo</option><option value="BANK">Banco</option><option value="CREDIT_CARD">Tarjeta de crédito</option><option value="WALLET">Billetera virtual</option><option value="CASH">Efectivo</option><option value="OTHER">Otro</option></select></div>
-                                    <div class="col-md-2"><label for="source-currency" class="form-label">Moneda</label><input id="source-currency" class="form-control" name="currency" maxlength="3" placeholder="ARS" required value="ARS"></div>
-                                    <div class="col-md-2"><label for="source-initial-balance" class="form-label">Saldo inicial</label><input id="source-initial-balance" type="number" class="form-control" name="initial_balance" min="0" step="0.01" required></div>
-                                    <div class="col-md-2 d-flex align-items-end"><button type="submit" class="btn btn-primary w-100">Guardar fuente</button></div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title mb-0">Mis fuentes</h5>
-                            </div>
-                            <div class="card-body">
-                                ${this.state.errors.sources ? `<div class="alert alert-danger">No se pudieron cargar las fuentes: ${this.state.errors.sources}</div>` : this.state.sources.map((source) => {
-                                    const currentBalance = source.current_balance ?? source.initial_balance ?? 0;
-                                    return `
-                                        <div class="source-card d-flex justify-content-between align-items-center p-3 border rounded mb-3">
-                                            <div class="source-info d-flex align-items-center">
-                                                <div class="source-icon me-3">
-                                                    <i data-lucide="${source.type === 'BANK' ? 'building-2' : source.type === 'CREDIT_CARD' ? 'credit-card' : source.type === 'CASH' ? 'banknote' : 'wallet'}"></i>
-                                                </div>
-                                                <div class="source-details">
-                                                    <h6 class="source-name mb-1">${source.name}</h6>
-                                                    <small class="source-type badge bg-secondary">${this.getSourceTypeLabel(source.type)}</small>
-                                                </div>
+                <div class="sources-grid">
+                    <!-- Left Panel: Mis fuentes -->
+                    <section class="sources-list-card">
+                        <h2 class="sources-section-title">Mis fuentes</h2>
+                        <div class="sources-source-list">
+                            ${this.state.errors.sources ? `<div class="sources-empty-state">No se pudieron cargar las fuentes: ${this.state.errors.sources}</div>` : sources.map((source) => {
+                                const currentBalance = source.current_balance ?? source.initial_balance ?? 0;
+                                const isActive = source.status === 'ACTIVE';
+                                const icon = source.type === 'BANK' ? 'building-2' : source.type === 'CREDIT_CARD' ? 'credit-card' : source.type === 'CASH' ? 'banknote' : 'wallet';
+                                const typeLabel = this.getSourceTypeLabel(source.type);
+                                return `
+                                    <div class="sources-source-card ${isActive ? 'sources-source-card--active' : ''}">
+                                        <div class="sources-source-top">
+                                            <div class="sources-source-icon">
+                                                <i data-lucide="${icon}"></i>
                                             </div>
-                                            <div class="d-flex align-items-center gap-3">
-                                                <div class="source-balance text-end ${currentBalance >= 0 ? 'text-success' : 'text-error'} me-3" style="min-width: 120px;">
-                                                    $${this.formatNumber(Math.abs(currentBalance))}
-                                                    ${currentBalance >= 0 ? '' : '(deuda)'}
-                                                </div>
-                                                <div class="btn-group btn-group-sm" role="group">
-                                                    <button type="button" class="btn btn-outline" data-source-edit="${source.id}" title="Editar">
-                                                        <i data-lucide="edit-2"></i>
-                                                    </button>
-                                                    <button type="button" class="btn btn-outline text-error" data-source-delete="${source.id}" title="Eliminar">
-                                                        <i data-lucide="trash-2"></i>
-                                                    </button>
-                                                </div>
+                                            <div class="sources-source-details">
+                                                <h3 class="sources-source-name">${source.name}</h3>
+                                                <span class="sources-source-type">${typeLabel}</span>
                                             </div>
                                         </div>
-                                    `;
-                                }).join('') || '<div class="text-center py-4">No hay fuentes cargadas.</div>'}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Create Source Modal -->
-                <div class="modal fade" id="source-create-modal" tabindex="-1" aria-labelledby="source-create-modal-label" aria-hidden="true">
-                    <div class="modal-dialog">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title" id="source-create-modal-label">Nueva fuente</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <form id="source-create-modal-form">
-                                <div class="modal-body">
-                                    <div class="row g-3">
-                                        <div class="col-12">
-                                            <label for="modal-source-name" class="form-label">Nombre</label>
-                                            <input type="text" class="form-control" id="modal-source-name" name="name" required maxlength="255">
-                                        </div>
-                                        <div class="col-md-6">
-                                            <label for="modal-source-type" class="form-label">Tipo</label>
-                                            <select class="form-select" id="modal-source-type" name="type" required>
-                                                <option value="">Seleccioná un tipo</option>
-                                                <option value="BANK">Banco</option>
-                                                <option value="CREDIT_CARD">Tarjeta de crédito</option>
-                                                <option value="WALLET">Billetera virtual</option>
-                                                <option value="CASH">Efectivo</option>
-                                                <option value="OTHER">Otro</option>
-                                            </select>
-                                        </div>
-                                        <div class="col-md-3">
-                                            <label for="modal-source-currency" class="form-label">Moneda</label>
-                                            <input type="text" class="form-control" id="modal-source-currency" name="currency" maxlength="3" placeholder="ARS" required value="ARS">
-                                        </div>
-                                        <div class="col-md-3">
-                                            <label for="modal-source-initial-balance" class="form-label">Saldo inicial</label>
-                                            <input type="number" class="form-control" id="modal-source-initial-balance" name="initial_balance" min="0" step="0.01" required>
+                                        <div class="sources-source-bottom">
+                                            <div class="sources-source-balance">$${this.formatNumber(Math.abs(currentBalance))}${currentBalance < 0 ? ' (deuda)' : ''}</div>
+                                            <div class="sources-source-actions">
+                                                <button type="button" class="sources-source-btn sources-source-btn--edit" data-source-edit="${source.id}" title="Editar">
+                                                    <span data-lucide="edit-2" class="sources-btn-icon"></span>
+                                                    <span>Editar</span>
+                                                </button>
+                                                <button type="button" class="sources-source-btn sources-source-btn--delete" data-source-delete="${source.id}" title="Eliminar">
+                                                    <span data-lucide="trash-2" class="sources-btn-icon"></span>
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-outline" data-bs-dismiss="modal">Cancelar</button>
-                                    <button type="submit" class="btn btn-primary">Guardar fuente</button>
-                                </div>
-                            </form>
+                                `;
+                            }).join('') || '<div class="sources-empty-state">No hay fuentes cargadas.</div>'}
                         </div>
-                    </div>
+                    </section>
+
+                    <!-- Right Panel: Agregar fuente -->
+                    <section class="sources-form-card">
+                        <h2 class="sources-section-title">Agregar fuente</h2>
+                        <form id="source-create-form" class="sources-create-form">
+                            <div class="sources-form-group">
+                                <label class="sources-form-label">Nombre</label>
+                                <input type="text" id="source-name" name="name" class="sources-form-control" required maxlength="255">
+                            </div>
+                            <div class="sources-form-group">
+                                <label class="sources-form-label">Tipo</label>
+                                <div class="sources-input-wrapper">
+                                    <select id="source-type" name="type" class="sources-form-select" required>
+                                        <option value="">Seleccioná un tipo</option>
+                                        <option value="BANK">Banco</option>
+                                        <option value="CREDIT_CARD">Tarjeta de crédito</option>
+                                        <option value="WALLET">Billetera virtual</option>
+                                        <option value="CASH">Efectivo</option>
+                                        <option value="OTHER">Otro</option>
+                                    </select>
+                                    <span data-lucide="chevron-down" class="sources-select-icon"></span>
+                                </div>
+                            </div>
+                            <div class="sources-form-group">
+                                <label class="sources-form-label">Moneda</label>
+                                <div class="sources-input-wrapper">
+                                    <input type="text" id="source-currency" name="currency" class="sources-form-control" maxlength="3" placeholder="ARS" value="ARS" required>
+                                    <span data-lucide="chevron-down" class="sources-select-icon"></span>
+                                </div>
+                            </div>
+                            <div class="sources-form-group">
+                                <label class="sources-form-label">Saldo inicial</label>
+                                <input type="number" id="source-initial-balance" name="initial_balance" class="sources-form-control" min="0" step="0.01" required>
+                            </div>
+                            <button type="submit" class="sources-save-btn" id="source-save-btn">Guardar fuente</button>
+                        </form>
+                    </section>
                 </div>
 
                 <!-- Edit Source Modal -->
@@ -1877,87 +2367,157 @@ class PecusApp {
                         </div>
                     </div>
                 </div>
+
+                <!-- Create Source Modal -->
+                <div class="modal fade" id="source-create-modal" tabindex="-1" aria-labelledby="source-create-modal-label" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="source-create-modal-label">Nueva fuente</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <form id="source-create-modal-form">
+                                <div class="modal-body">
+                                    <div class="row g-3">
+                                        <div class="col-12">
+                                            <label for="modal-source-name" class="form-label">Nombre</label>
+                                            <input type="text" class="form-control" id="modal-source-name" name="name" required maxlength="255">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="modal-source-type" class="form-label">Tipo</label>
+                                            <select class="form-select" id="modal-source-type" name="type" required>
+                                                <option value="">Seleccioná un tipo</option>
+                                                <option value="BANK">Banco</option>
+                                                <option value="CREDIT_CARD">Tarjeta de crédito</option>
+                                                <option value="WALLET">Billetera virtual</option>
+                                                <option value="CASH">Efectivo</option>
+                                                <option value="OTHER">Otro</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="modal-source-currency" class="form-label">Moneda</label>
+                                            <input type="text" class="form-control" id="modal-source-currency" name="currency" maxlength="3" placeholder="ARS" required value="ARS">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="modal-source-initial-balance" class="form-label">Saldo inicial</label>
+                                            <input type="number" class="form-control" id="modal-source-initial-balance" name="initial_balance" min="0" step="0.01" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-primary">Guardar fuente</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
             </div>
         `;
     }
 
     getCategoriesContent() {
+        const categories = this.state.categories || [];
+        const errorHtml = this.state.errors.categories
+            ? `<div class="categorias-empty-state">No se pudieron cargar las categorías: ${this.state.errors.categories}</div>`
+            : '';
+
         return `
-            <div class="container">
-                <div class="dashboard-header mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <h1 class="dashboard-title mb-0">Categorías</h1>
-                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#category-create-modal">
-                        <i class="me-2" data-lucide="plus"></i> Nueva categoría
+            <div class="categorias-page">
+                <!-- Breadcrumb -->
+                <div class="categorias-breadcrumb">
+                    <span>PECUS</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-current">Categorías</span>
+                </div>
+
+                <!-- Page Header -->
+                <div class="categorias-header">
+                    <div class="categorias-header-info">
+                        <h1 class="categorias-title">Categorías</h1>
+                        <p class="categorias-subtitle">Ordená tus movimientos para ver mejor.</p>
+                    </div>
+                    <button type="button" class="categorias-new-btn" data-bs-toggle="modal" data-bs-target="#category-create-modal">
+                        <i class="categorias-btn-icon" data-lucide="plus"></i>
+                        Nueva categoría
                     </button>
                 </div>
 
-                <div class="row mb-4">
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title mb-0">Crear nueva categoría</h5>
-                            </div>
-                            <div class="card-body">
-                                <form id="category-create-form" class="row g-3">
-                                    <div class="col-md-4">
-                                        <label for="category-name" class="form-label">Nombre</label>
-                                        <input type="text" class="form-control" id="category-name" name="name" required maxlength="255">
-                                    </div>
-                                    <div class="col-md-3">
-                                        <label for="category-type" class="form-label">Tipo</label>
-                                        <select class="form-select" id="category-type" name="type" required>
-                                            <option value="">Seleccioná un tipo</option>
-                                            <option value="EXPENSE">Gasto</option>
-                                            <option value="INCOME">Ingreso</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <label for="category-icon" class="form-label">Icono</label>
-                                        <input type="text" class="form-control" id="category-icon" name="icon" placeholder="tag" value="tag">
-                                    </div>
-                                    <div class="col-md-2">
-                                        <label for="category-color" class="form-label">Color</label>
-                                        <input type="color" class="form-control form-control-color" id="category-color" name="color" value="#6c757d" title="Elegí un color">
-                                    </div>
-                                    <div class="col-md-1 d-flex align-items-end">
-                                        <button type="submit" class="btn btn-primary w-100">Guardar</button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title mb-0">Mis categorías</h5>
-                            </div>
-                            <div class="card-body">
-                                ${this.state.errors.categories ? `<div class="alert alert-danger">No se pudieron cargar las categorías: ${this.state.errors.categories}</div>` : this.state.categories.map((category) => `
-                                    <div class="category-card d-flex justify-content-between align-items-center p-3 border rounded mb-3">
-                                        <div class="d-flex align-items-center">
-                                            <div class="category-icon me-3" style="background:${category.color || '#6c757d'};">
+                <!-- Two-Column Grid -->
+                <div class="categorias-grid">
+                    <!-- Left: Mis categorías -->
+                    <div class="categorias-list-card">
+                        <h2 class="categorias-section-title">Mis categorías</h2>
+                        <p class="categorias-section-subtitle">${categories.length} categorías</p>
+                        <div class="categorias-category-list">
+                            ${errorHtml}
+                            ${categories.map((category) => {
+                                const isIncome = category.type === 'INCOME';
+                                const iconBgClass = isIncome ? 'categorias-category-icon--income' : '';
+                                return `
+                                    <div class="categorias-category-card">
+                                        <div class="categorias-category-content">
+                                            <div class="categorias-category-icon ${iconBgClass}">
                                                 <i data-lucide="${category.icon || 'tag'}"></i>
                                             </div>
-                                            <div>
-                                                <h6 class="category-name mb-1">${category.name}</h6>
-                                                <small class="category-type badge bg-${category.type === 'INCOME' ? 'success' : 'danger'}">${category.type === 'INCOME' ? 'Ingreso' : 'Gasto'}</small>
+                                            <div class="categorias-category-details">
+                                                <span class="categorias-category-name">${category.name}</span>
+                                                <span class="categorias-category-type">${isIncome ? 'Ingreso' : 'Gasto'}</span>
                                             </div>
                                         </div>
-                                        <div class="btn-group btn-group-sm" role="group">
-                                            <button type="button" class="btn btn-outline" data-category-edit="${category.id}" title="Editar">
-                                                <i data-lucide="edit-2"></i>
+                                        <div class="categorias-category-actions">
+                                            <button type="button" class="categorias-category-btn" data-category-edit="${category.id}" title="Editar">
+                                                <i class="categorias-btn-icon" data-lucide="edit-2"></i>
                                             </button>
-                                            <button type="button" class="btn btn-outline text-error" data-category-delete="${category.id}" title="Eliminar">
-                                                <i data-lucide="trash-2"></i>
+                                            <button type="button" class="categorias-category-btn" data-category-delete="${category.id}" title="Eliminar">
+                                                <i class="categorias-btn-icon" data-lucide="trash-2"></i>
                                             </button>
                                         </div>
                                     </div>
-                                `).join('') || '<div class="text-center py-4">No hay categorías cargadas.</div>'}
-                            </div>
+                                `;
+                            }).join('') || '<div class="categorias-empty-state">No hay categorías cargadas.</div>'}
                         </div>
+                    </div>
+
+                    <!-- Right: Crear nueva categoría form -->
+                    <div class="categorias-form-card">
+                        <form id="category-create-form" class="categorias-create-form">
+                            <h2 class="categorias-section-title">Crear nueva categoría</h2>
+
+                            <div class="categorias-form-group">
+                                <label class="categorias-form-label">Nombre</label>
+                                <input type="text" class="categorias-form-control" id="category-name" name="name" required maxlength="255" placeholder="Nombre de la categoría">
+                            </div>
+
+                            <div class="categorias-form-group">
+                                <label class="categorias-form-label">Tipo</label>
+                                <div class="categorias-input-wrapper">
+                                    <select class="categorias-form-select" id="category-type" name="type" required>
+                                        <option value="">Seleccioná un tipo</option>
+                                        <option value="EXPENSE">Gasto</option>
+                                        <option value="INCOME">Ingreso</option>
+                                    </select>
+                                    <i class="categorias-select-icon" data-lucide="chevron-down"></i>
+                                </div>
+                            </div>
+
+                            <div class="categorias-form-group">
+                                <label class="categorias-form-label">Icono</label>
+                                <div class="categorias-input-wrapper">
+                                    <input type="text" class="categorias-form-control" id="category-icon" name="icon" placeholder="tag" value="tag">
+                                    <i class="categorias-select-icon" data-lucide="chevron-down"></i>
+                                </div>
+                            </div>
+
+                            <div class="categorias-form-group">
+                                <label class="categorias-form-label">Color</label>
+                                <div class="categorias-color-selector">
+                                    <input type="color" class="categorias-color-preview" id="category-color" name="color" value="#2a6151" title="Elegí un color">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="categorias-save-btn">Guardar</button>
+                        </form>
                     </div>
                 </div>
 
@@ -2084,99 +2644,143 @@ class PecusApp {
         // Calculate expenses by source
         const expensesBySource = this.calculateExpensesBySource(movements);
 
+        const income = dashboard.summary?.income || 0;
+        const expenses = dashboard.summary?.expenses || 0;
+        const balance = dashboard.summary?.balance || 0;
+        const totalSources = sourcesWithBalances.reduce((sum, s) => sum + (s.current_balance || 0), 0);
+        const confirmedMovements = movements.filter(m => m.status === 'CONFIRMED').length;
+
         return `
-            <div class="container">
-                <div class="dashboard-header mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <h1 class="dashboard-title mb-0">Análisis</h1>
-                    <div class="btn-group btn-group-sm" role="group">
-                        <button type="button" class="btn btn-outline active" data-analysis-period="month">Mes</button>
-                        <button type="button" class="btn btn-outline" data-analysis-period="quarter">Trimestre</button>
-                        <button type="button" class="btn btn-outline" data-analysis-period="year">Año</button>
+            <div class="analisis-page">
+                <!-- Breadcrumb -->
+                <div class="analisis-breadcrumb">
+                    <span>PECUS</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-current">Análisis</span>
+                </div>
+
+                <!-- Page Header -->
+                <div class="analisis-header">
+                    <div class="analisis-header-content">
+                        <h1 class="analisis-title">Análisis</h1>
+                        <p class="analisis-subtitle">Entendé cómo se mueve tu dinero.</p>
+                    </div>
+                    <div class="analisis-period-selector">
+                        <button type="button" class="analisis-period-btn active" data-analysis-period="month">Mes</button>
+                        <button type="button" class="analisis-period-btn" data-analysis-period="quarter">Trimestre</button>
+                        <button type="button" class="analisis-period-btn" data-analysis-period="year">Año</button>
                     </div>
                 </div>
 
-                <div class="row mb-4">
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title mb-0">Evolución financiera</h5>
-                            </div>
-                            <div class="card-body">
-                                <canvas id="evolution-chart" height="100"></canvas>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <!-- Workspace -->
+                <div class="analisis-workspace">
+                    <!-- Section: Resumen del período -->
+                    <h2 class="analisis-section-title">Resumen del período</h2>
 
-                <div class="row mb-4">
-                    <div class="col-lg-6">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title mb-0">Ingresos vs Gastos</h5>
-                            </div>
-                            <div class="card-body">
-                                <canvas id="income-expense-chart" height="150"></canvas>
-                            </div>
+                    <!-- Stats Grid -->
+                    <div class="analisis-stats-grid">
+                        <div class="analisis-stat-card">
+                            <div class="analisis-stat-value">$${this.formatNumber(income)}</div>
+                            <div class="analisis-stat-label">Ingresos</div>
+                        </div>
+                        <div class="analisis-stat-card">
+                            <div class="analisis-stat-value">$${this.formatNumber(expenses)}</div>
+                            <div class="analisis-stat-label">Gastos</div>
+                        </div>
+                        <div class="analisis-stat-card analisis-stat-card--active">
+                            <div class="analisis-stat-value">$${this.formatNumber(balance)}</div>
+                            <div class="analisis-stat-label">Balance</div>
+                        </div>
+                        <div class="analisis-stat-card">
+                            <div class="analisis-stat-value">$${this.formatNumber(totalSources)}</div>
+                            <div class="analisis-stat-label">Saldo total en fuentes</div>
+                        </div>
+                        <div class="analisis-stat-card">
+                            <div class="analisis-stat-value">${confirmedMovements}</div>
+                            <div class="analisis-stat-label">Movimientos confirmados</div>
                         </div>
                     </div>
-                    <div class="col-lg-6">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title mb-0">Distribución de gastos</h5>
+
+                    <!-- Row: Evolución financiera + Distribución de gastos -->
+                    <div class="analisis-row">
+                        <div class="analisis-card analisis-card--large">
+                            <div class="analisis-card-header">
+                                <h3 class="analisis-card-title">Evolución financiera</h3>
+                                <p class="analisis-card-subtitle">Evolución mensual</p>
                             </div>
-                            <div class="card-body">
+                            <div class="analisis-card-body">
+                                <div class="analisis-chart-legend">
+                                    <div class="analisis-legend-item analisis-legend-item--ingresos">
+                                        <span class="analisis-legend-dot"></span>
+                                        <span class="analisis-legend-label">Ingresos</span>
+                                    </div>
+                                    <div class="analisis-legend-item analisis-legend-item--gastos">
+                                        <span class="analisis-legend-dot"></span>
+                                        <span class="analisis-legend-label">Gastos</span>
+                                    </div>
+                                    <div class="analisis-legend-item analisis-legend-item--balance">
+                                        <span class="analisis-legend-dot"></span>
+                                        <span class="analisis-legend-label">Balance</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="analisis-card analisis-card--small">
+                            <div class="analisis-card-header">
+                                <h3 class="analisis-card-title">Distribución de gastos</h3>
+                            </div>
+                            <div class="analisis-card-body analisis-donut-card">
                                 ${categoryDistribution.length ? `
-                                <canvas id="category-chart" height="150"></canvas>
-                                ` : '<p class="text-muted mb-0">No hay datos de gastos para mostrar.</p>'}
+                                <div class="analisis-donut">
+                                    <div class="analisis-donut-circle analisis-donut-circle--alimentacion"></div>
+                                    <div class="analisis-donut-percentage">100%</div>
+                                </div>
+                                <div class="analisis-donut-info">
+                                    <div class="analisis-donut-label">Alimentación</div>
+                                    <div class="analisis-donut-amount">$10</div>
+                                </div>
+                                ` : '<p class="text-muted mb-0">No hay datos de distribución de gastos.</p>'}
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="row mb-4">
-                    <div class="col-lg-6">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title mb-0">Gastos por fuente</h5>
+                    <!-- Row: Ingresos vs Gastos + Gastos por fuente -->
+                    <div class="analisis-row">
+                        <div class="analisis-card analisis-card--medium">
+                            <div class="analisis-card-header">
+                                <h3 class="analisis-card-title">Ingresos vs Gastos</h3>
+                                <p class="analisis-card-subtitle">Últimos 6 meses</p>
                             </div>
-                            <div class="card-body">
-                                ${expensesBySource.length ? `
-                                <canvas id="source-chart" height="150"></canvas>
-                                ` : '<p class="text-muted mb-0">No hay datos de gastos por fuente.</p>'}
+                            <div class="analisis-card-body">
+                                <div class="analisis-chart-legend">
+                                    <div class="analisis-legend-item analisis-legend-item--ingresos">
+                                        <span class="analisis-legend-dot"></span>
+                                        <span class="analisis-legend-label">Ingresos</span>
+                                    </div>
+                                    <div class="analisis-legend-item analisis-legend-item--gastos">
+                                        <span class="analisis-legend-dot"></span>
+                                        <span class="analisis-legend-label">Gastos</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="col-lg-6">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title mb-0">Resumen del período</h5>
+
+                        <div class="analisis-card analisis-card--medium">
+                            <div class="analisis-card-header">
+                                <h3 class="analisis-card-title">Gastos por fuente</h3>
                             </div>
-                            <div class="card-body">
-                                <div class="row text-center">
-                                    <div class="col-4">
-                                        <div class="text-success fw-bold fs-4">$${this.formatNumber(dashboard.summary?.income || 0)}</div>
-                                        <small class="text-muted">Ingresos</small>
-                                    </div>
-                                    <div class="col-4">
-                                        <div class="text-error fw-bold fs-4">$${this.formatNumber(dashboard.summary?.expenses || 0)}</div>
-                                        <small class="text-muted">Gastos</small>
-                                    </div>
-                                    <div class="col-4">
-                                        <div class="${(dashboard.summary?.balance || 0) >= 0 ? 'text-success' : 'text-error'} fw-bold fs-4">$${this.formatNumber(dashboard.summary?.balance || 0)}</div>
-                                        <small class="text-muted">Balance</small>
-                                    </div>
+                            <div class="analisis-card-body analisis-source-card">
+                                ${expensesBySource.length ? `
+                                <div class="analisis-source-header">mp</div>
+                                <div class="analisis-source-bar">
+                                    <div class="analisis-source-bar-fill analisis-source-bar-fill--primary" style="width: 100%"></div>
                                 </div>
-                                <hr>
-                                <div class="row text-center">
-                                    <div class="col-6">
-                                        <div class="fw-bold fs-5">$${this.formatNumber(sourcesWithBalances.reduce((sum, s) => sum + (s.current_balance || 0), 0))}</div>
-                                        <small class="text-muted">Saldo total en fuentes</small>
-                                    </div>
-                                    <div class="col-6">
-                                        <div class="fw-bold fs-5">${movements.filter(m => m.status === 'CONFIRMED').length}</div>
-                                        <small class="text-muted">Movimientos confirmados</small>
-                                    </div>
+                                <div class="analisis-source-axis">
+                                    <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
                                 </div>
+                                <div class="analisis-source-total">$10</div>
+                                ` : '<p class="text-muted mb-0">No hay datos de gastos por fuente.</p>'}
                             </div>
                         </div>
                     </div>
@@ -2190,52 +2794,89 @@ class PecusApp {
         const goalsError = this.state.errors.goals;
 
         return `
-            <div class="container">
-                <div class="dashboard-header mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <h1 class="dashboard-title mb-0">Metas</h1>
-                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#goal-create-modal">
+            <div class="metas-page">
+                <!-- Breadcrumb -->
+                <div class="metas-breadcrumb">
+                    <span>PECUS</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-current">Metas</span>
+                </div>
+
+                <!-- Page Header -->
+                <div class="metas-header">
+                    <h1 class="metas-title">Metas</h1>
+                    <p class="metas-subtitle">Cada paso te acerca a lo que querés.</p>
+                </div>
+
+                <!-- Action Button -->
+                <div class="metas-actions">
+                    <button type="button" class="btn btn-primary-outline metas-btn-nueva" data-bs-toggle="modal" data-bs-target="#goal-create-modal">
                         <i class="me-2" data-lucide="plus"></i> Nueva meta
                     </button>
                 </div>
 
                 ${goalsError ? `<div class="alert alert-danger mb-4">No se pudieron cargar las metas: ${goalsError}</div>` : ''}
 
-                <div class="row">
-                    <div class="col-12">
-                        ${goals.length ? goals.map(goal => `
-                            <div class="card mb-3">
-                                <div class="card-body">
-                                    <div class="row align-items-center">
-                                        <div class="col-md-4">
-                                            <h5 class="card-title mb-1">${goal.name}</h5>
-                                            <small class="text-muted">${goal.currency} - ${goal.status === 'COMPLETED' ? 'Completada' : goal.status === 'ARCHIVED' ? 'Archivada' : 'Activa'}</small>
-                                        </div>
-                                        <div class="col-md-4">
-                                            <div class="progress mb-2" style="height: 20px;">
-                                                <div class="progress-bar ${goal.progress >= 100 ? 'bg-success' : goal.progress >= 80 ? 'bg-warning' : ''}" role="progressbar" style="width: ${Math.min(goal.progress, 100)}%" aria-valuenow="${goal.progress}" aria-valuemin="0" aria-valuemax="100">
-                                                    ${goal.progress.toFixed(1)}%
-                                                </div>
-                                            </div>
-                                            <small class="text-muted">$${this.formatNumber(goal.current_amount)} / $${this.formatNumber(goal.target_amount)}</small>
-                                        </div>
-                                        <div class="col-md-2 text-center">
-                                            <small class="text-muted">Fecha objetivo</small>
-                                            <div>${this.formatDate(goal.target_date)}</div>
-                                        </div>
-                                        <div class="col-md-2 text-end">
-                                            <div class="btn-group btn-group-sm" role="group">
-                                                <button type="button" class="btn btn-outline" data-goal-edit="${goal.id}" title="Editar">
-                                                    <i data-lucide="edit-2"></i>
-                                                </button>
-                                                <button type="button" class="btn btn-outline text-error" data-goal-delete="${goal.id}" title="Eliminar">
-                                                    <i data-lucide="trash-2"></i>
-                                                </button>
-                                            </div>
-                                        </div>
+                <!-- Área de trabajo -->
+                <div class="metas-workspace">
+                    ${goals.length ? goals.map(goal => {
+                        const progress = goal.progress ?? 0;
+                        const current = goal.current_amount ?? 0;
+                        const target = goal.target_amount ?? 0;
+                        return `
+                            <div class="metas-card">
+                                <div class="metas-card-header">
+                                    <h2 class="metas-goal-name">${goal.name}</h2>
+                                    <div class="metas-goal-actions">
+                                        <button type="button" class="metas-btn-edit" data-goal-edit="${goal.id}" title="Editar">
+                                            <i data-lucide="edit-2"></i><span>Editar</span>
+                                        </button>
+                                        <button type="button" class="metas-btn-delete" data-goal-delete="${goal.id}" title="Eliminar meta">
+                                            <i data-lucide="trash-2"></i>
+                                        </button>
                                     </div>
                                 </div>
+                                <div class="metas-status-badge">
+                                    <span class="metas-status-text">ARS - ${goal.status === 'COMPLETED' ? 'Completada' : goal.status === 'ARCHIVED' ? 'Archivada' : 'Activa'}</span>
+                                </div>
+                                <div class="metas-progress-section">
+                                    <div class="metas-current-amount">$${this.formatNumber(current)}</div>
+                                    <div class="metas-target-text">de $${this.formatNumber(target)}</div>
+                                    <div class="metas-progress-percentage">${progress.toFixed(1)}%</div>
+                                    <div class="metas-progress-bar">
+                                        <div class="metas-progress-fill" style="width: ${Math.min(progress, 100)}%"></div>
+                                    </div>
+                                    <div class="metas-progress-detail">$${this.formatNumber(current)} / $${this.formatNumber(target)}</div>
+                                </div>
                             </div>
-                        `).join('') : '<div class="text-center py-5"><i class="icon-lg text-muted mb-3" data-lucide="target"></i><p class="text-muted">No hay metas creadas aún. ¡Creá tu primera meta de ahorro!</p></div>'}
+                        `;
+                    }).join('') : `
+                        <div class="metas-empty-state">
+                            <div class="metas-empty-icon">
+                                <i data-lucide="target"></i>
+                            </div>
+                            <p class="metas-empty-title">No hay metas creadas aún.</p>
+                            <p class="metas-empty-subtitle">¡Creá tu primera meta de ahorro!</p>
+                            <button type="button" class="metas-btn-nueva" data-bs-toggle="modal" data-bs-target="#goal-create-modal">
+                                <i class="me-2" data-lucide="plus"></i> Nueva meta
+                            </button>
+                        </div>
+                    `}
+
+                    <div class="metas-date-card">
+                        <div class="metas-date-icon">
+                            <i data-lucide="calendar"></i>
+                        </div>
+                        <div class="metas-date-content">
+                            <span class="metas-date-label">Fecha objetivo</span>
+                            <span class="metas-date-value">14/01/2027</span>
+                        </div>
+                        <div class="metas-date-dots">
+                            <div class="metas-dot"></div><div class="metas-dot"></div><div class="metas-dot"></div>
+                            <div class="metas-dot"></div><div class="metas-dot"></div><div class="metas-dot"></div>
+                            <div class="metas-dot"></div><div class="metas-dot"></div><div class="metas-dot"></div>
+                            <div class="metas-dot"></div><div class="metas-dot"></div><div class="metas-dot"></div>
+                        </div>
                     </div>
                 </div>
 
@@ -2360,70 +3001,95 @@ class PecusApp {
         const budgetsError = this.state.errors.budgets;
 
         return `
-            <div class="container">
-                <div class="dashboard-header mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <h1 class="dashboard-title mb-0">Presupuestos</h1>
-                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#budget-create-modal">
+            <div class="presupuestos-page">
+                <!-- Breadcrumb -->
+                <div class="presupuestos-breadcrumb">
+                    <span>PECUS</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-current">Presupuestos</span>
+                </div>
+
+                <!-- Page Header -->
+                <div class="presupuestos-header">
+                    <h1 class="presupuestos-title">Presupuestos</h1>
+                    <p class="presupuestos-subtitle">Definí tus límites. Ganá claridad para decidir.</p>
+                </div>
+
+                <!-- Action Button -->
+                <div class="presupuestos-actions">
+                    <button type="button" class="btn btn-primary-outline presupuestos-btn-nuevo" data-bs-toggle="modal" data-bs-target="#budget-create-modal">
                         <i class="me-2" data-lucide="plus"></i> Nuevo presupuesto
                     </button>
                 </div>
 
                 ${budgetsError ? `<div class="alert alert-danger mb-4">No se pudieron cargar los presupuestos: ${budgetsError}</div>` : ''}
 
-                <div class="row">
-                    <div class="col-12">
-                        ${budgets.length ? budgets.map(budget => {
-                            const spent = budget.spent ?? 0;
-                            const amount = budget.amount ?? 0;
-                            const percentage = budget.percentage_used ?? 0;
-                            const isExceeded = budget.is_exceeded ?? false;
-                            const isNearLimit = budget.is_near_limit ?? false;
-                            const category = budget.category || {};
-                            const categoryColor = category.color || '#6c757d';
+                <!-- Área de trabajo -->
+                <div class="presupuestos-workspace">
+                    ${budgets.length ? budgets.map(budget => {
+                        const spent = budget.spent ?? 0;
+                        const amount = budget.amount ?? 0;
+                        const percentage = budget.percentage_used ?? 0;
+                        const isExceeded = budget.is_exceeded ?? false;
+                        const isNearLimit = budget.is_near_limit ?? false;
+                        const category = budget.category || {};
+                        const categoryName = category.name || 'Sin categoría';
+                        const categoryIcon = category.icon || 'tag';
+                        const periodLabel = budget.period === 'WEEKLY' ? 'Semanal' : budget.period === 'MONTHLY' ? 'Mensual' : 'Anual';
 
-                            return `
-                                <div class="card mb-3">
-                                    <div class="card-body">
-                                        <div class="row align-items-center">
-                                            <div class="col-md-4">
-                                                <div class="d-flex align-items-center">
-                                                    <div class="budget-category-icon me-3" style="background:${categoryColor};">
-                                                        <i data-lucide="${category.icon || 'tag'}"></i>
-                                                    </div>
-                                                    <div>
-                                                        <h6 class="mb-1">${category.name || 'Sin categoría'}</h6>
-                                                        <small class="text-muted">${budget.period === 'WEEKLY' ? 'Semanal' : budget.period === 'MONTHLY' ? 'Mensual' : 'Anual'}</small>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-4">
-                                                <div class="progress mb-2" style="height: 20px;">
-                                                    <div class="progress-bar ${isExceeded ? 'bg-error' : isNearLimit ? 'bg-warning' : ''}" role="progressbar" style="width: ${Math.min(percentage, 100)}%" aria-valuenow="${percentage}" aria-valuemin="0" aria-valuemax="100">
-                                                        ${percentage.toFixed(1)}%
-                                                    </div>
-                                                </div>
-                                                <small class="text-muted">$${this.formatNumber(spent)} / $${this.formatNumber(amount)} ${budget.currency || 'ARS'}</small>
-                                                ${isExceeded ? '<span class="badge bg-error ms-2">Excedido</span>' : isNearLimit ? '<span class="badge bg-warning ms-2">Cerca del límite</span>' : ''}
-                                            </div>
-                                            <div class="col-md-2 text-center">
-                                                <small class="text-muted">Disponible</small>
-                                                <div class="${(amount - spent) >= 0 ? 'text-success' : 'text-error'} fw-bold">$${this.formatNumber(Math.max(0, amount - spent))}</div>
-                                            </div>
-                                            <div class="col-md-2 text-end">
-                                                <div class="btn-group btn-group-sm" role="group">
-                                                    <button type="button" class="btn btn-outline" data-budget-edit="${budget.id}" title="Editar">
-                                                        <i data-lucide="edit-2"></i>
-                                                    </button>
-                                                    <button type="button" class="btn btn-outline text-error" data-budget-delete="${budget.id}" title="Eliminar">
-                                                        <i data-lucide="trash-2"></i>
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </div>
+                        return `
+                            <div class="presupuesto-card">
+                                <div class="presupuesto-card-header">
+                                    <div class="presupuesto-category-icon">
+                                        <i data-lucide="${categoryIcon}"></i>
+                                    </div>
+                                    <div class="presupuesto-category-info">
+                                        <h2 class="presupuesto-category-name">${categoryName}</h2>
+                                        <span class="presupuesto-frequency">${periodLabel}</span>
+                                    </div>
+                                    <div class="presupuesto-actions">
+                                        <button type="button" class="presupuesto-btn-edit" data-budget-edit="${budget.id}" title="Editar">
+                                            <i data-lucide="edit-2"></i><span>Editar</span>
+                                        </button>
+                                        <button type="button" class="presupuesto-btn-delete" data-budget-delete="${budget.id}" title="Eliminar presupuesto">
+                                            <i data-lucide="trash-2"></i>
+                                        </button>
                                     </div>
                                 </div>
-                            `;
-                        }).join('') : '<div class="text-center py-5"><i class="icon-lg text-muted mb-3" data-lucide="wallet"></i><p class="text-muted">No hay presupuestos creados aún. ¡Creá tu primer presupuesto!</p></div>'}
+                                <div class="presupuesto-amount">
+                                    $${this.formatNumber(spent)} / $${this.formatNumber(amount)} ${budget.currency || 'ARS'}
+                                </div>
+                                <div class="presupuesto-progress-bar">
+                                    <div class="presupuesto-progress-fill ${isExceeded ? 'presupuesto-progress-fill--exceeded' : isNearLimit ? 'presupuesto-progress-fill--near' : ''}" style="width: ${Math.min(percentage, 100)}%"></div>
+                                </div>
+                                <div class="presupuesto-progress-detail">
+                                    <span class="presupuesto-progress-category">${categoryName}</span>
+                                    <span class="presupuesto-progress-period">${periodLabel}</span>
+                                </div>
+                                ${isExceeded ? '<span class="presupuesto-badge excedido">Excedido</span>' : isNearLimit ? '<span class="presupuesto-badge cerca">Cerca del límite</span>' : ''}
+                                <div class="presupuesto-disponible">
+                                    <span class="presupuesto-disponible-label">Disponible</span>
+                                    <span class="presupuesto-disponible-amount">$${this.formatNumber(Math.max(0, amount - spent))}</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('') : `
+                        <div class="presupuestos-empty-state">
+                            <div class="presupuestos-empty-icon">
+                                <i data-lucide="wallet"></i>
+                            </div>
+                            <p class="presupuestos-empty-title">No hay presupuestos creados aún.</p>
+                            <p class="presupuestos-empty-subtitle">¡Creá tu primer presupuesto!</p>
+                            <button type="button" class="presupuestos-btn-nuevo" data-bs-toggle="modal" data-bs-target="#budget-create-modal">
+                                <i class="me-2" data-lucide="plus"></i> Nuevo presupuesto
+                            </button>
+                        </div>
+                    `}
+
+                    <div class="presupuesto-disponible-card">
+                        <div class="presupuesto-disponible-label">Disponible</div>
+                        <div class="presupuesto-disponible-amount">$25.000</div>
+                        <div class="presupuesto-disponible-currency">ARS</div>
                     </div>
                 </div>
 
@@ -2559,22 +3225,90 @@ class PecusApp {
 
     getAssistantContent() {
         return `
-            <div class="container">
-                <div class="dashboard-header mb-4">
-                    <h1 class="dashboard-title">Asistente financiero</h1>
+            <div class="asistente-page">
+                <!-- Breadcrumb -->
+                <div class="asistente-breadcrumb">
+                    <span>PECUS</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-current">Asistente financiero</span>
                 </div>
 
-                <div class="row mb-4">
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title mb-0">Chat con tu asistente</h5>
+                <!-- Page Header -->
+                <div class="asistente-header">
+                    <h1 class="asistente-title">Asistente financiero</h1>
+                    <p class="asistente-subtitle">Un espacio para comprender mejor tu dinero.</p>
+                </div>
+
+                <!-- Chat Card -->
+                <div class="asistente-chat-card">
+                    <div class="asistente-chat-header">
+                        <h2 class="asistente-chat-title">Chat con tu asistente</h2>
+                        <div class="asistente-chat-separator"></div>
+                        <span class="asistente-chat-status">IA · Conversación de ejemplo</span>
+                    </div>
+
+                    <!-- Conversation -->
+                    <div class="asistente-conversation">
+                        <!-- Mensaje 1: Asistente -->
+                        <div class="asistente-message asistente-message--assistant">
+                            <div class="asistente-avatar">
+                                <i data-lucide="user"></i>
                             </div>
-                            <div class="card-body">
-                                <p class="text-muted mb-0">El asistente financiero todavía no está implementado.</p>
+                            <div class="asistente-message-content">
+                                <span class="asistente-message-author">Asistente PECUS</span>
+                                <div class="asistente-message-bubble asistente-message-bubble--assistant">
+                                    <p class="asistente-message-text">Hola, Tobias. Soy tu asistente financiero de PECUS.<br>Puedo ayudarte a organizar tus gastos, presupuestos y metas.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mensaje 2: Usuario -->
+                        <div class="asistente-message asistente-message--user">
+                            <div class="asistente-message-content asistente-message-content--user">
+                                <span class="asistente-message-author">Tú</span>
+                                <div class="asistente-message-bubble asistente-message-bubble--user">
+                                    <p class="asistente-message-text asistente-message-text--user">Quiero empezar a ahorrar. ¿Cómo puedo organizarme?</p>
+                                </div>
+                            </div>
+                            <div class="asistente-avatar" style="visibility: hidden;">
+                                <i data-lucide="user"></i>
+                            </div>
+                        </div>
+
+                        <!-- Mensaje 3: Asistente -->
+                        <div class="asistente-message asistente-message--assistant">
+                            <div class="asistente-avatar">
+                                <i data-lucide="user"></i>
+                            </div>
+                            <div class="asistente-message-content">
+                                <span class="asistente-message-author">Asistente PECUS</span>
+                                <div class="asistente-message-bubble asistente-message-bubble--assistant">
+                                    <p class="asistente-message-text asistente-message-text--bold">¡Claro! Podemos empezar con un plan sencillo:</p>
+                                    <p class="asistente-message-text">1. Revisa tus movimientos y separa los gastos fijos de los variables.<br>2. Define una meta de ahorro que puedas sostener cada mes.<br>3. Reserva ese importe al cobrar y ajusta tus presupuestos.</p>
+                                    <p class="asistente-message-text asistente-message-text--bold">¿Prefieres empezar por tus gastos o por una meta de ahorro?</p>
+                                </div>
                             </div>
                         </div>
                     </div>
+
+                    <!-- Suggestions -->
+                    <div class="asistente-suggestions">
+                        <button type="button" class="asistente-suggestion">Revisar mis gastos</button>
+                        <button type="button" class="asistente-suggestion">Definir una meta de ahorro</button>
+                        <button type="button" class="asistente-suggestion">Organizar mi presupuesto</button>
+                    </div>
+
+                    <!-- Separator -->
+                    <div class="asistente-message-separator"></div>
+
+                    <!-- Message Input -->
+                    <div class="asistente-input-card">
+                        <textarea class="asistente-input" placeholder="Escribe tu consulta financiera…" rows="1"></textarea>
+                        <button type="button" class="asistente-send-btn">Enviar</button>
+                    </div>
+
+                    <!-- Disclaimer -->
+                    <p class="asistente-disclaimer">Conversación de ejemplo · La IA puede cometer errores. La orientación no sustituye el asesoramiento financiero profesional.</p>
                 </div>
             </div>
         `;
@@ -2585,39 +3319,43 @@ class PecusApp {
         const unreadCount = this.state.unreadCount || 0;
 
         return `
-            <div class="container">
-                <div class="dashboard-header mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <h1 class="dashboard-title mb-0">Notificaciones</h1>
-                    ${unreadCount > 0 ? `
-                    <div class="btn-group btn-group-sm" role="group">
-                        <button type="button" class="btn btn-outline" id="mark-all-read-btn">
-                            <i class="me-1" data-lucide="check-circle"></i> Marcar todas como leídas
-                        </button>
-                    </div>
-                    ` : ''}
+            <div class="notificaciones-page">
+                <!-- Breadcrumb -->
+                <div class="notificaciones-breadcrumb">
+                    <span>PECUS</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-current">Notificaciones</span>
                 </div>
 
-                <div class="row">
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-header d-flex justify-content-between align-items-center">
-                                <h5 class="card-title mb-0">Mis notificaciones</h5>
-                                ${unreadCount > 0 ? `<span class="badge bg-primary">${unreadCount} sin leer</span>` : ''}
-                            </div>
-                            <div class="card-body p-0">
-                                ${notifications.length ? `
-                                <div class="list-group list-group-flush">
-                                    ${notifications.map(n => this.renderNotificationItem(n)).join('')}
-                                </div>
-                                ${this.renderPagination(this.state.notifications)}` : `
-                                <div class="text-center py-5">
-                                    <i class="icon-lg text-muted mb-3" data-lucide="bell"></i>
-                                    <p class="text-muted mb-0">No hay notificaciones.</p>
-                                </div>
-                                `}
-                            </div>
-                        </div>
+                <!-- Page Header -->
+                <div class="notificaciones-header">
+                    <h1 class="notificaciones-title">Notificaciones</h1>
+                    <p class="notificaciones-subtitle">Tus novedades, sin perder el foco.</p>
+                </div>
+
+                ${unreadCount > 0 ? `
+                <div class="notificaciones-actions">
+                    <button type="button" class="btn btn-outline notificaciones-btn-mark-all" id="mark-all-read-btn">
+                        <i class="me-1" data-lucide="check-circle"></i> Marcar todas como leídas
+                    </button>
+                </div>
+                ` : ''}
+
+                <!-- Área de trabajo -->
+                <div class="notificaciones-workspace">
+                    ${notifications.length ? `
+                    <div class="notificaciones-list">
+                        ${notifications.map(n => this.renderNotificationItem(n)).join('')}
                     </div>
+                    ${this.renderPagination(this.state.notifications)}
+                    ` : `
+                    <div class="notificaciones-empty-state">
+                        <div class="notificaciones-empty-icon">
+                            <i data-lucide="bell"></i>
+                        </div>
+                        <p class="notificaciones-empty-title">No hay notificaciones.</p>
+                    </div>
+                    `}
                 </div>
             </div>
         `;
@@ -2669,35 +3407,46 @@ class PecusApp {
         const user = this.state.user || {};
 
         return `
-            <div class="container">
-                <div class="dashboard-header mb-4">
-                    <h1 class="dashboard-title">Configuración</h1>
+            <div class="configuracion-page">
+                <!-- Breadcrumb -->
+                <div class="configuracion-breadcrumb">
+                    <span>PECUS</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-current">Configuración</span>
                 </div>
 
-                <div class="row">
-                    <div class="col-lg-4">
-                        <div class="settings-section">
-                            <div class="settings-header">
-                                <h6 class="settings-title">Perfil</h6>
+                <!-- Page Header -->
+                <div class="configuracion-header">
+                    <h1 class="configuracion-title">Configuración</h1>
+                    <p class="configuracion-subtitle">Tu perfil y tus preferencias, a tu manera.</p>
+                </div>
+
+                <!-- Área de trabajo dos columnas -->
+                <div class="configuracion-workspace">
+                    <!-- Columna Perfil -->
+                    <div class="configuracion-col-profile">
+                        <div class="configuracion-section">
+                            <div class="configuracion-section-header">
+                                <h2 class="configuracion-section-title">Perfil</h2>
                             </div>
-                            <div class="settings-body">
-                                <div class="settings-item">
-                                    <span class="settings-label">Nombre</span>
-                                    <span>${`${user.name || ''} ${user.surname || ''}`.trim() || 'No disponible'}</span>
+                            <div class="configuracion-section-body">
+                                <div class="configuracion-item">
+                                    <span class="configuracion-label">Nombre</span>
+                                    <span class="configuracion-value">${`${user.name || ''} ${user.surname || ''}`.trim() || 'No disponible'}</span>
                                 </div>
-                                <div class="settings-item">
-                                    <span class="settings-label">Email</span>
-                                    <span>${user.email || 'No disponible'}</span>
+                                <div class="configuracion-item">
+                                    <span class="configuracion-label">Email</span>
+                                    <span class="configuracion-value">${user.email || 'No disponible'}</span>
                                 </div>
-                                <div class="settings-item">
-                                    <span class="settings-label">Teléfono</span>
-                                    <span>${user.phone || 'No disponible'}</span>
+                                <div class="configuracion-item">
+                                    <span class="configuracion-label">Teléfono</span>
+                                    <span class="configuracion-value">${user.phone || 'No disponible'}</span>
                                 </div>
-                                <div class="settings-item">
-                                    <span class="settings-label">Foto de perfil</span>
-                                    <div class="d-flex align-items-center">
-                                        <div class="avatar me-3">
-                                            <i class="icon-lg" data-lucide="user-circle"></i>
+                                <div class="configuracion-item">
+                                    <span class="configuracion-label">Foto de perfil</span>
+                                    <div class="configuracion-avatar-row d-flex align-items-center">
+                                        <div class="configuracion-avatar me-3">
+                                            <i data-lucide="user-circle"></i>
                                         </div>
                                         <button class="btn btn-outline btn-sm" data-bs-toggle="modal" data-bs-target="#avatar-modal">Cambiar foto</button>
                                     </div>
@@ -2706,80 +3455,79 @@ class PecusApp {
                         </div>
                     </div>
 
-                    <div class="col-lg-4">
-                        <div class="settings-section">
-                            <div class="settings-header">
-                                <h6 class="settings-title">Preferencias</h6>
+                    <!-- Columna Preferencias -->
+                    <div class="configuracion-col-prefs">
+                        <div class="configuracion-section">
+                            <div class="configuracion-section-header">
+                                <h2 class="configuracion-section-title">Preferencias</h2>
                             </div>
-                            <div class="settings-body">
-                                <div class="settings-item">
-                                    <span class="settings-label">Notificaciones push</span>
-                                    <div class="settings-toggle">
+                            <div class="configuracion-section-body">
+                                <div class="configuracion-item">
+                                    <span class="configuracion-label">Notificaciones push</span>
+                                    <div class="configuracion-toggle">
                                         <input type="checkbox" id="push-notifications" ${prefs.push_notifications ? 'checked' : ''}>
-                                        <label class="settings-slider" for="push-notifications"></label>
+                                        <label class="configuracion-slider" for="push-notifications"></label>
                                     </div>
                                 </div>
-                                <div class="settings-item">
-                                    <span class="settings-label">Notificaciones por email</span>
-                                    <div class="settings-toggle">
+                                <div class="configuracion-item">
+                                    <span class="configuracion-label">Notificaciones por email</span>
+                                    <div class="configuracion-toggle">
                                         <input type="checkbox" id="email-notifications" ${prefs.email_notifications ? 'checked' : ''}>
-                                        <label class="settings-slider" for="email-notifications"></label>
+                                        <label class="configuracion-slider" for="email-notifications"></label>
                                     </div>
                                 </div>
-                                <div class="settings-item">
-                                    <span class="settings-label">Modo oscuro</span>
-                                    <div class="settings-toggle">
+                                <div class="configuracion-item">
+                                    <span class="configuracion-label">Modo oscuro</span>
+                                    <div class="configuracion-toggle">
                                         <input type="checkbox" id="dark-mode" ${prefs.dark_mode ? 'checked' : ''}>
-                                        <label class="settings-slider" for="dark-mode"></label>
+                                        <label class="configuracion-slider" for="dark-mode"></label>
                                     </div>
                                 </div>
-                                <div class="settings-item">
-                                    <span class="settings-label">Moneda por defecto</span>
-                                    <select class="form-select form-select-sm" id="default-currency">
+                                <div class="configuracion-item">
+                                    <span class="configuracion-label">Moneda por defecto</span>
+                                    <select class="form-select form-select-sm configuracion-select" id="default-currency">
                                         <option value="ARS" ${prefs.default_currency === 'ARS' ? 'selected' : ''}>ARS (Peso argentino)</option>
                                         <option value="USD" ${prefs.default_currency === 'USD' ? 'selected' : ''}>USD (Dólar estadounidense)</option>
                                         <option value="EUR" ${prefs.default_currency === 'EUR' ? 'selected' : ''}>EUR (Euro)</option>
                                     </select>
                                 </div>
                             </div>
-                            <div class="text-end mt-3">
-                                <button type="button" class="btn btn-primary" id="save-preferences-btn">
+                            <div class="configuracion-save">
+                                <button type="button" class="btn btn-primary configuracion-btn-save" id="save-preferences-btn">
                                     <i class="me-1" data-lucide="save"></i> Guardar preferencias
                                 </button>
                             </div>
                         </div>
-                    </div>
 
-                    <div class="col-lg-4">
-                        <div class="settings-section">
-                            <div class="settings-header">
-                                <h6 class="settings-title">Configuración general</h6>
+                        <div class="configuracion-section">
+                            <div class="configuracion-section-header">
+                                <h2 class="configuracion-section-title">Configuración general</h2>
                             </div>
-                            <div class="settings-body">
-                                <div class="settings-item">
-                                    <span class="settings-label">Inicio de sesión automático</span>
-                                    <div class="settings-toggle">
+                            <div class="configuracion-section-body">
+                                <div class="configuracion-item">
+                                    <span class="configuracion-label">Inicio de sesión automático</span>
+                                    <div class="configuracion-toggle">
                                         <input type="checkbox" id="auto-login" ${prefs.auto_login ? 'checked' : ''}>
-                                        <label class="settings-slider" for="auto-login"></label>
+                                        <label class="configuracion-slider" for="auto-login"></label>
                                     </div>
                                 </div>
-                                <div class="settings-item">
-                                    <span class="settings-label">Sincronización automática</span>
-                                    <div class="settings-toggle">
+                                <div class="configuracion-item">
+                                    <span class="configuracion-label">Sincronización automática</span>
+                                    <div class="configuracion-toggle">
                                         <input type="checkbox" id="auto-sync" ${prefs.auto_sync ? 'checked' : ''}>
-                                        <label class="settings-slider" for="auto-sync"></label>
+                                        <label class="configuracion-slider" for="auto-sync"></label>
                                     </div>
                                 </div>
-                                <div class="settings-item">
-                                    <span class="settings-label">Copias de seguridad</span>
-                                    <div class="settings-toggle">
+                                <div class="configuracion-item">
+                                    <span class="configuracion-label">Copias de seguridad</span>
+                                    <div class="configuracion-toggle">
                                         <input type="checkbox" id="backups" ${prefs.backups ? 'checked' : ''}>
-                                        <label class="settings-slider" for="backups"></label>
+                                        <label class="configuracion-slider" for="backups"></label>
                                     </div>
                                 </div>
-                                <div class="settings-item">
-                                    <span class="settings-label">Versión de la app</span>
-                                    <span>1.0.0</span>
+                                <div class="configuracion-item">
+                                    <span class="configuracion-label">Versión de la app</span>
+                                    <span class="configuracion-value">1.0.0</span>
                                 </div>
                             </div>
                         </div>
@@ -2809,11 +3557,14 @@ class PecusApp {
         if (!summary || !['available', 'balance', 'income', 'expenses'].every((key) => Number.isFinite(Number(summary[key])))) {
             return null;
         }
+        const income = Number(summary.income);
+        const expenses = Number(summary.expenses);
         return {
             available: Number(summary.available ?? summary.balance),
-            income: Number(summary.income),
-            expenses: Number(summary.expenses),
+            income,
+            expenses,
             balance: Number(summary.balance),
+            savings: income - expenses,
         };
     }
 
@@ -2837,6 +3588,46 @@ class PecusApp {
             'REFUND': 'Reintegro'
         };
         return labels[type] || type;
+    }
+
+    getPaginationPages(currentPage, totalPages) {
+        const pages = [];
+        const maxVisible = 5;
+
+        if (totalPages <= maxVisible) {
+            for (let i = 1; i <= totalPages; i++) {
+                pages.push(i);
+            }
+            return pages;
+        }
+
+        const halfVisible = Math.floor(maxVisible / 2);
+        let start = Math.max(1, currentPage - halfVisible);
+        let end = Math.min(totalPages, start + maxVisible - 1);
+
+        if (end - start + 1 < maxVisible) {
+            start = Math.max(1, end - maxVisible + 1);
+        }
+
+        if (start > 1) {
+            pages.push(1);
+            if (start > 2) {
+                pages.push('...');
+            }
+        }
+
+        for (let i = start; i <= end; i++) {
+            pages.push(i);
+        }
+
+        if (end < totalPages) {
+            if (end < totalPages - 1) {
+                pages.push('...');
+            }
+            pages.push(totalPages);
+        }
+
+        return pages;
     }
 
     getSourceTypeLabel(type) {

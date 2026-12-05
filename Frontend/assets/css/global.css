@@ -5,24 +5,69 @@
 }
 
 body {
-    font-family: var(--font-fallback);
-    background-color: var(--background);
-    color: var(--gray-900);
-    line-height: 1.6;
+    font-family: var(--font-body);
+    background-color: var(--color-bg-primary);
+    color: var(--color-text-body);
+    line-height: var(--line-height-normal);
 }
 
-h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-primary);
-    font-weight: 500;
-    line-height: 1.2;
+/* ===== TIPOGRAFÍA ===== */
+/* Fredoka (Display): Títulos principales, headings destacados, identidad de marca */
+h1 {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-tight);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-2xl);
+}
+
+/* DM Sans (Heading): Subtítulos, headings secundarios, navegación, labels */
+h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-tight);
+    color: var(--color-text-primary);
+}
+
+h2 { font-size: var(--font-size-xl); }
+h3 { font-size: var(--font-size-lg); }
+h4 { font-size: var(--font-size-md); }
+h5 { font-size: var(--font-size-base); }
+h6 { font-size: var(--font-size-sm); }
+
+.display-heading {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-tight);
+    color: var(--color-text-primary);
+}
+
+.text-body {
+    font-family: var(--font-body);
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-relaxed);
+    color: var(--color-text-body);
+}
+
+.text-caption {
+    font-family: var(--font-body);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-normal);
+    color: var(--color-text-muted);
+}
+
+.text-accent {
+    font-family: var(--font-display);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-normal);
+    color: var(--color-accent-gold);
 }
 
 p {
-    margin-bottom: 1rem;
+    margin-bottom: var(--spacing-md);
 }
 
-/* Lucide icons scale with the font-size of their container (like the old
-   icon-font approach), so existing font-size-based sizing keeps working. */
+/* ===== LUCIDE ICONS ===== */
 .lucide {
     width: 1em;
     height: 1em;
@@ -31,49 +76,46 @@ p {
     flex-shrink: 0;
 }
 
-.icon-sm { font-size: 1rem; }
-.icon { font-size: 1.25rem; }
-.icon-lg { font-size: 2rem; }
-.icon-xl { font-size: 2.5rem; }
-
-/* Secondary typeface (Souvenir Std Light Italic) is a brand accent —
-   use only for taglines/subtitles, never for functional UI text. */
-.text-accent {
-    font-family: var(--font-secondary);
-}
-
-/* Explicit reinforcement for Bootstrap controls whose "checked/active" color
-   isn't wired to --bs-primary internally, so nothing renders Bootstrap blue. */
+/* ===== FORM CONTROLS - Bootstrap overrides ===== */
 .form-check-input:checked {
-    background-color: var(--primary);
-    border-color: var(--primary);
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
 }
 
 .form-check-input:focus,
 .form-control:focus,
 .form-select:focus {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 0.2rem rgba(42, 97, 81, 0.2);
+    border-color: var(--color-border-focus);
+    box-shadow: 0 0 0 0.25rem rgba(10, 59, 37, 0.25);
 }
 
 .progress-bar {
-    background-color: var(--primary);
+    background-color: var(--color-primary);
 }
 
+/* ===== LINKS ===== */
 a {
-    color: var(--primary);
+    color: var(--color-primary);
     text-decoration: none;
     transition: var(--transition-fast);
 }
 
 a:hover {
-    color: var(--primary-dark);
+    color: var(--color-primary-dark);
     text-decoration: underline;
 }
 
+/* ===== BUTTONS BASE ===== */
 button {
     cursor: pointer;
     transition: var(--transition-fast);
+    border: none;
+    background: none;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
 }
 
 img {
@@ -81,6 +123,7 @@ img {
     height: auto;
 }
 
+/* ===== CONTAINER ===== */
 .container {
     width: 100%;
     max-width: 1200px;
@@ -91,3 +134,97 @@ img {
 .section-padding {
     padding: var(--spacing-lg) 0;
 }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: var(--color-border);
+    border-radius: var(--border-radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-text-muted);
+}
+
+/* ===== FOCUS VISIBLE ===== */
+:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+/* ===== SELECTION ===== */
+::selection {
+    background-color: var(--color-primary);
+    color: var(--color-text-on-primary);
+}
+
+/* ===== UTILITY CLASSES ===== */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Text on dark backgrounds - alto contraste */
+.text-on-dark {
+    color: var(--color-text-on-dark) !important;
+}
+
+.text-on-dark-muted {
+    color: var(--color-text-on-dark-muted) !important;
+}
+
+.text-on-primary {
+    color: var(--color-text-on-primary) !important;
+}
+
+/* Text colors */
+.text-primary { color: var(--color-text-primary) !important; }
+.text-secondary { color: var(--color-text-secondary) !important; }
+.text-muted { color: var(--color-text-muted) !important; }
+.text-body { color: var(--color-text-body) !important; }
+.text-success { color: var(--color-success-text) !important; }
+.text-error { color: var(--color-error) !important; }
+.text-warning { color: var(--color-warning) !important; }
+.text-accent { color: var(--color-accent-gold) !important; }
+
+.text-center { text-align: center; }
+.text-left { text-align: left; }
+.text-right { text-align: right; }
+
+.d-flex { display: flex; }
+.d-inline-flex { display: inline-flex; }
+.flex-column { flex-direction: column; }
+.flex-wrap { flex-wrap: wrap; }
+.justify-content-between { justify-content: space-between; }
+.justify-content-center { justify-content: center; }
+.align-items-center { align-items: center; }
+.gap-xs { gap: var(--spacing-xs); }
+.gap-sm { gap: var(--spacing-sm); }
+.gap-md { gap: var(--spacing-md); }
+.gap-lg { gap: var(--spacing-lg); }
+
+.w-100 { width: 100%; }
+.h-100 { height: 100%; }
+
+.m-0 { margin: 0; }
+.mt-auto { margin-top: auto; }
+.mb-auto { margin-bottom: auto; }
+.ml-auto { margin-left: auto; }
+.mr-auto { margin-right: auto; }
+
+.p-0 { padding: 0; }

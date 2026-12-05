@@ -1,107 +1,240 @@
-@font-face {
-    font-family: 'Gopadel Medium';
-    src: url('../fonts/GopadelMedium.otf') format('opentype');
-    font-weight: 500;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Souvenir Std Light Italic';
-    src: url('../fonts/SouvenirStdLightItalic.otf') format('opentype');
-    font-weight: 300;
-    font-style: italic;
-    font-display: swap;
-}
+/* ===== GOOGLE FONTS IMPORT ===== */
+/* Fredoka (Display): weight 500 */
+/* DM Sans (Heading): weights 400, 500 */
+/* HK Grotesk (Body): weight 400 */
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500&family=DM+Sans:wght@400;500&family=HK+Grotesk:wght@400&display=swap');
 
 :root {
-    /* Primary Colors */
-    --primary-dark: #0A3B25;
-    --primary: #2A6151;
-    --neutral: #B2B7AA;
-    --background: #FCF7F0;
-    --accent: #D8C2A4;
+    /* ===== PALETA DE COLORES FIGMA ===== */
+    /* Primary */
+    --color-primary: #0a3b25;           /* Verde profundo - Primary principal */
+    --color-primary-dark: #08301e;      /* Verde más oscuro - Hover states */
+    --color-primary-light: #2a6151;     /* Verde secundario - Active states, accents */
 
-    /* Gray Scale */
-    --gray-50: #f8f9fa;
-    --gray-100: #f1f3f5;
-    --gray-200: #e9ecef;
-    --gray-300: #dee2e6;
-    --gray-400: #ced4da;
-    --gray-500: #adb5bd;
-    --gray-600: #6c757d;
-    --gray-700: #495057;
-    --gray-800: #343a40;
-    --gray-900: #212529;
+    /* Backgrounds */
+    --color-bg-primary: #fcf7f0;        /* Crema - Background principal páginas */
+    --color-bg-card: #ffffff;           /* Blanco - Background tarjetas, modals */
+    --color-bg-input: #fcf7f0;          /* Crema - Background inputs, selects */
 
-    /* Status Colors */
-    --success: #28a745;
-    --warning: #ffc107;
-    --error: #dc3545;
-    --info: #17a2b8;
+    /* Sidebar */
+    --color-sidebar-bg: #0a3b25;        /* Verde profundo - Sidebar background */
+    --color-sidebar-active: #2a6151;    /* Verde secundario - Nav item active */
+    --color-sidebar-active-hover: #357a63; /* Verde más claro - Active hover */
+    --color-sidebar-text: #fcf7f0;      /* Crema - Texto sidebar principal (alto contraste) */
+    --color-sidebar-text-muted: #d4d8cd;  /* Gris claro - Texto muted sidebar (mejor contraste) */
+    --color-sidebar-text-dim: #a8aca0;    /* Gris medio - Texto muy secundario */
+    --color-sidebar-hover-bg: rgba(252, 247, 240, 0.12); /* Hover background */
+    --color-sidebar-border: rgba(252, 247, 240, 0.1);    /* Border sutil */
 
-    /* Typography */
-    --font-primary: 'Gopadel Medium', sans-serif;
-    --font-secondary: 'Souvenir Std Light Italic', Georgia, 'Times New Roman', serif;
+    /* Accent */
+    --color-accent-gold: #d8c2a4;       /* Beige/dorado - Accentos, taglines */
+
+    /* Text */
+    --color-text-primary: #0a3b25;      /* Verde profundo - Títulos, texto principal */
+    --color-text-secondary: #2a6151;    /* Verde secundario - Subtítulos, labels */
+    --color-text-muted: #b2b7aa;        /* Gris salvia - Texto secundario, placeholders */
+    --color-text-body: #202522;         /* Grafito oscuro - Body text, placeholders inputs */
+    --color-text-on-dark: #fcf7f0;      /* Crema - Texto sobre fondos oscuros (alto contraste) */
+    --color-text-on-dark-muted: #d4d8cd; /* Gris claro - Texto muted sobre fondos oscuros */
+    --color-text-on-primary: #fcf7f0;   /* Crema - Texto sobre primary */
+
+    /* Borders */
+    --color-border: #e3e3d9;            /* Bordes generales, separadores */
+    --color-border-input: #b2b7aa;      /* Bordes inputs, selects */
+    --color-border-focus: #0a3b25;      /* Border focus state */
+
+    /* Status */
+    --color-success-bg: #edefe7;        /* Verde muy claro - Badge success bg */
+    --color-success-text: #2a6151;      /* Verde secundario - Badge success text */
+    --color-error: #dc3545;             /* Error - Bootstrap default mantenido */
+    --color-warning: #ffc107;           /* Warning - Bootstrap default mantenido */
+    --color-info: #0dcaf0;              /* Info - Bootstrap default mantenido */
+
+    /* ===== TIPOGRAFÍA ===== */
+    --font-display: 'Fredoka', sans-serif;           /* Display/Headings grandes: 36-42px */
+    --font-heading: 'DM Sans', sans-serif;            /* Headings sección, labels, nav: 13-22px */
+    --font-body: 'HK Grotesk', sans-serif;            /* Body text, captions, taglines: 10-16px */
     --font-fallback: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
-    /* Border Radius */
-    --border-radius-sm: 0.25rem;
-    --border-radius: 0.5rem;
-    --border-radius-lg: 1rem;
-    --border-radius-xl: 1.5rem;
+    /* Font weights */
+    --font-weight-medium: 500;
+    --font-weight-regular: 400;
 
-    /* Spacing */
-    --spacing-xs: 0.25rem;
-    --spacing-sm: 0.5rem;
-    --spacing-md: 1rem;
-    --spacing-lg: 1.5rem;
-    --spacing-xl: 2rem;
-    --spacing-xxl: 3rem;
+    /* Font sizes */
+    --font-size-xs: 0.625rem;     /* 10px - Caption, sidebar tagline */
+    --font-size-sm: 0.8125rem;    /* 13px - Labels, nav items, badge text */
+    --font-size-base: 0.875rem;   /* 14px - Body text, input text */
+    --font-size-md: 1rem;         /* 16px - Subtítulos, body large */
+    --font-size-lg: 1.375rem;     /* 22px - Section headings */
+    --font-size-xl: 2.25rem;      /* 36px - Page titles */
+    --font-size-2xl: 2.625rem;    /* 42px - Stat values, display */
 
-    /* Shadows */
-    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-    --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    /* Line heights */
+    --line-height-tight: 1.1;
+    --line-height-normal: 1.5;
+    --line-height-relaxed: 1.6;
 
-    /* Transitions */
+    /* Letter spacing */
+    --letter-spacing-normal: 0;
+    --letter-spacing-wide: 0.02em;
+
+    /* ===== ESPACIADO ===== */
+    --spacing-xs: 0.25rem;    /* 4px */
+    --spacing-sm: 0.5rem;     /* 8px */
+    --spacing-md: 1rem;       /* 16px */
+    --spacing-lg: 1.5rem;     /* 24px */
+    --spacing-xl: 2rem;       /* 32px */
+    --spacing-xxl: 3rem;      /* 48px */
+
+    /* ===== BORDER RADIUS ===== */
+    --border-radius-sm: 0.5rem;     /* 8px - Inputs, badges pequeños, botones icon */
+    --border-radius: 0.625rem;      /* 10px - Botones, cards pequeñas */
+    --border-radius-lg: 1rem;       /* 16px - Cards principales, modals, dropdowns */
+    --border-radius-xl: 1.5rem;     /* 24px - Contenedores grandes */
+    --border-radius-full: 9999px;   /* Píldoras, avatares */
+
+    /* ===== SOMBRAS (más sutiles) ===== */
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+    --shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.1);
+
+    /* ===== TRANSICIONES ===== */
     --transition-fast: 150ms ease;
     --transition: 200ms ease;
     --transition-slow: 300ms ease;
 
-    /* Sidebar Specific */
-    --sidebar-width: 260px;
+    /* ===== SIDEBAR ===== */
+    --sidebar-width: 232px;
     --sidebar-width-collapsed: 80px;
-    --sidebar-bg: var(--background);
-    --sidebar-border: 1px solid var(--gray-200);
+    --sidebar-bg: var(--color-sidebar-bg);
+    --sidebar-border: none;
     --sidebar-icon-size: 20px;
-    --sidebar-icon-size-expanded: 24px;
+    --sidebar-icon-size-expanded: 20px;
+    --sidebar-nav-item-height: 48px;
+    --sidebar-nav-item-radius: 0.75rem;  /* 12px */
+    --sidebar-gap: 0.75rem;              /* 12px gap icon-text */
 
-    /* Bootstrap overrides — keep every Bootstrap utility (.text-primary,
-       .bg-primary, .btn-primary, checked checkboxes, progress bars, focus
-       rings, links, etc.) on-brand instead of Bootstrap's default blue. */
-    --bs-primary: #2A6151;
-    --bs-primary-rgb: 42, 97, 81;
-    --bs-secondary: #B2B7AA;
-    --bs-secondary-rgb: 178, 183, 170;
-    --bs-success: #2A6151;
-    --bs-body-bg: #FCF7F0;
-    --bs-body-color: #212529;
-    --bs-body-font-family: var(--font-fallback);
-    --bs-link-color: #2A6151;
-    --bs-link-color-rgb: 42, 97, 81;
-    --bs-link-hover-color: #0A3B25;
-    --bs-link-hover-color-rgb: 10, 59, 37;
-    --bs-border-radius: var(--border-radius);
-    --bs-border-radius-lg: var(--border-radius-lg);
-    --bs-border-radius-sm: var(--border-radius-sm);
+    /* ===== COMPONENTES ===== */
+    /* Buttons */
+    --btn-height: 44px;
+    --btn-height-lg: 48px;
+    --btn-padding-x: 1.5rem;
+    --btn-padding-y: 0.75rem;
+    --btn-font-size: 0.875rem;  /* 14px */
+    --btn-font-weight: 500;
+    --btn-radius: var(--border-radius);  /* 10px */
 
-    /* Z-index */
+    /* Inputs */
+    --input-height: 48px;
+    --input-padding-x: 1rem;
+    --input-padding-y: 0.75rem;
+    --input-font-size: 0.9375rem;  /* 15px */
+    --input-radius: 0.5625rem;     /* 9px */
+    --input-border-width: 1px;
+
+    /* Cards */
+    --card-radius: var(--border-radius-lg);  /* 16px */
+    --card-padding: 1.5rem;
+    --card-shadow: var(--shadow-sm);
+
+    /* Tables */
+    --table-header-bg: var(--color-bg-primary);  /* #fcf7f0 */
+    --table-row-hover: var(--color-bg-primary);
+    --table-border-color: var(--color-border);
+
+    /* Badges */
+    --badge-radius: 0.4375rem;  /* 7px */
+    --badge-font-size: 0.8125rem;  /* 13px */
+    --badge-padding-x: 0.75rem;
+    --badge-padding-y: 0.25rem;
+
+    /* Modals */
+    --modal-radius: var(--border-radius-lg);  /* 16px */
+    --modal-backdrop: rgba(0, 0, 0, 0.5);
+
+    /* Toasts */
+    --toast-radius: var(--border-radius);
+    --toast-padding: 1rem 1.5rem;
+
+    /* ===== Z-INDEX ===== */
     --z-index-sidebar: 1000;
     --z-index-fixed: 1030;
     --z-index-modal-backdrop: 1040;
-    --z-index-modal: 1050;
-    --z-index-popover: 1060;
-    --z-index-tooltip: 1070;
+    --z-index-modal: 1100;
+    --z-index-popover: 1150;
+    --z-index-tooltip: 1200;
+
+    /* ===== BOOTSTRAP OVERRIDES ===== */
+    --bs-primary: var(--color-primary);
+    --bs-primary-rgb: 10, 59, 37;
+    --bs-secondary: var(--color-primary-light);
+    --bs-secondary-rgb: 42, 97, 81;
+    --bs-success: var(--color-success-text);
+    --bs-body-bg: var(--color-bg-primary);
+    --bs-body-color: var(--color-text-body);
+    --bs-body-font-family: var(--font-body);
+    --bs-link-color: var(--color-primary);
+    --bs-link-color-rgb: 10, 59, 37;
+    --bs-link-hover-color: var(--color-primary-dark);
+    --bs-link-hover-color-rgb: 8, 48, 30;
+    --bs-border-radius: var(--border-radius);
+    --bs-border-radius-lg: var(--border-radius-lg);
+    --bs-border-radius-sm: var(--border-radius-sm);
+    --bs-input-bg: var(--color-bg-input);
+    --bs-input-border-color: var(--color-border-input);
+    --bs-input-focus-border-color: var(--color-border-focus);
+    --bs-input-focus-box-shadow: 0 0 0 0.25rem rgba(10, 59, 37, 0.25);
+    --bs-btn-font-weight: var(--font-weight-medium);
+    --bs-btn-border-radius: var(--border-radius);
+    --bs-btn-padding-y: 0.75rem;
+    --bs-btn-padding-x: 1.5rem;
+
+    /* ===== BACKWARD COMPATIBILITY ALIASES (for pages.css) ===== */
+    /* Old color names -> New color names */
+    --primary: var(--color-primary);
+    --primary-dark: var(--color-primary-dark);
+    --primary-light: var(--color-primary-light);
+    --background: var(--color-bg-primary);
+    --surface: var(--color-bg-card);
+    --surface-hover: var(--color-bg-primary);
+    --sidebar-bg: var(--color-sidebar-bg);
+    --sidebar-text: var(--color-sidebar-text);
+    --sidebar-text-muted: var(--color-sidebar-text-muted);
+    --sidebar-text-dim: var(--color-sidebar-text-dim);
+    --sidebar-active: var(--color-sidebar-active);
+    --sidebar-hover-bg: var(--color-sidebar-hover-bg);
+    --sidebar-border: var(--color-sidebar-border);
+    --accent-gold: var(--color-accent-gold);
+    --text-primary: var(--color-text-primary);
+    --text-secondary: var(--color-text-secondary);
+    --text-muted: var(--color-text-muted);
+    --text-body: var(--color-text-body);
+    --text-on-dark: var(--color-text-on-dark);
+    --text-on-dark-muted: var(--color-text-on-dark-muted);
+    --text-on-primary: var(--color-text-on-primary);
+    --border: var(--color-border);
+    --border-input: var(--color-border-input);
+    --border-focus: var(--color-border-focus);
+    --success-bg: var(--color-success-bg);
+    --success-text: var(--color-success-text);
+    --error: var(--color-error);
+    --warning: var(--color-warning);
+    --info: var(--color-info);
+    --gray-50: var(--color-bg-primary);
+    --gray-100: #f5f5f0;
+    --gray-200: var(--color-border);
+    --gray-300: var(--color-border-input);
+    --gray-400: var(--color-text-muted);
+    --gray-500: #a3a89f;
+    --gray-600: #7d8278;
+    --gray-700: var(--color-text-secondary);
+    --gray-800: #3a3f36;
+    --gray-900: var(--color-text-primary);
+    --neutral: var(--color-primary-light);
+
+    /* Old font names -> New font names */
+    --font-primary: var(--font-heading);
+    --font-secondary: var(--font-display);
+    --font-body-old: var(--font-body);
 }
