@@ -20,5 +20,211 @@
     <script src="../assets/js/components.js"></script>
     <script src="../assets/js/api.js"></script>
     <script src="../assets/js/app.js"></script>
+
+
+    <!-- Screen templates are inert until app.js renders them. -->
+    <template id="pecus-template-categories-001"><div class="categorias-empty-state">No se pudieron cargar las categorías: __PECUS_SLOT_0__</div></template>
+    <template id="pecus-template-categories-002">
+                                    <div class="categorias-category-card">
+                                        <div class="categorias-category-content">
+                                            <div class="categorias-category-icon __PECUS_SLOT_0__">
+                                                <i data-lucide="__PECUS_SLOT_1__"></i>
+                                            </div>
+                                            <div class="categorias-category-details">
+                                                <span class="categorias-category-name">__PECUS_SLOT_2__</span>
+                                                <span class="categorias-category-type">__PECUS_SLOT_3__</span>
+                                            </div>
+                                        </div>
+                                        <div class="categorias-category-actions">
+                                            <button type="button" class="categorias-category-btn" data-category-edit="__PECUS_SLOT_4__" title="Editar" aria-label="Editar categoría">
+                                                <i class="categorias-btn-icon" data-lucide="edit-2"></i>
+                                            </button>
+                                            <button type="button" class="categorias-category-btn" data-category-delete="__PECUS_SLOT_5__" title="Eliminar" aria-label="Eliminar categoría">
+                                                <i class="categorias-btn-icon" data-lucide="trash-2"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </template>
+    <template id="pecus-template-categories-003"><div class="categorias-empty-state">No hay categorías cargadas.</div></template>
+    <template id="pecus-template-categories-004">
+            <div class="categorias-page">
+                <!-- Breadcrumb -->
+                <div class="categorias-breadcrumb">
+                    <span>PECUS</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-current">Categorías</span>
+                </div>
+
+                <!-- Page Header -->
+                <div class="categorias-header">
+                    <div class="categorias-header-info">
+                        <h1 class="categorias-title">Categorías</h1>
+                        <p class="categorias-subtitle">Ordená tus movimientos para ver mejor.</p>
+                    </div>
+                    <button type="button" class="categorias-new-btn" data-bs-toggle="modal" data-bs-target="#category-create-modal">
+                        <i class="categorias-btn-icon" data-lucide="plus"></i>
+                        Nueva categoría
+                    </button>
+                </div>
+
+                <!-- Two-Column Grid -->
+                <div class="categorias-grid">
+                    <!-- Left: Mis categorías -->
+                    <div class="categorias-list-card">
+                        <h2 class="categorias-section-title">Mis categorías</h2>
+                        <p class="categorias-section-subtitle">__PECUS_SLOT_0__ categorías</p>
+                        <div class="categorias-category-list">
+                            __PECUS_SLOT_1__
+                            __PECUS_SLOT_2__
+                        </div>
+                    </div>
+
+                    <!-- Right: Crear nueva categoría form -->
+                    <div class="categorias-form-card">
+                        <form id="category-create-form" class="categorias-create-form">
+                            <h2 class="categorias-section-title">Crear nueva categoría</h2>
+
+                            <div class="categorias-form-group">
+                                <label class="categorias-form-label">Nombre</label>
+                                <input type="text" class="categorias-form-control" id="category-name" name="name" required maxlength="255" placeholder="Nombre de la categoría">
+                            </div>
+
+                            <div class="categorias-form-group">
+                                <label class="categorias-form-label">Tipo</label>
+                                <div class="categorias-input-wrapper">
+                                    <select class="categorias-form-select" id="category-type" name="type" required>
+                                        <option value="">Seleccioná un tipo</option>
+                                        <option value="EXPENSE">Gasto</option>
+                                        <option value="INCOME">Ingreso</option>
+                                    </select>
+                                    <i class="categorias-select-icon" data-lucide="chevron-down"></i>
+                                </div>
+                            </div>
+
+                            <div class="categorias-form-group">
+                                <label class="categorias-form-label">Icono</label>
+                                <div class="categorias-input-wrapper">
+                                    <input type="text" class="categorias-form-control" id="category-icon" name="icon" placeholder="tag" value="tag">
+                                    <i class="categorias-select-icon" data-lucide="chevron-down"></i>
+                                </div>
+                            </div>
+
+                            <div class="categorias-form-group">
+                                <label class="categorias-form-label">Color</label>
+                                <div class="categorias-color-selector">
+                                    <input type="color" class="categorias-color-preview" id="category-color" name="color" value="#2a6151" title="Elegí un color">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="categorias-save-btn">Guardar</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Create Category Modal -->
+                <div class="modal fade" id="category-create-modal" tabindex="-1" aria-labelledby="category-create-modal-label">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="category-create-modal-label">Nueva categoría</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                            </div>
+                            <form id="category-create-modal-form">
+                                <div class="modal-body">
+                                    <div class="row g-3">
+                                        <div class="col-12">
+                                            <label for="modal-category-name" class="form-label">Nombre</label>
+                                            <input type="text" class="form-control" id="modal-category-name" name="name" required maxlength="255">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="modal-category-type" class="form-label">Tipo</label>
+                                            <select class="form-select" id="modal-category-type" name="type" required>
+                                                <option value="">Seleccioná un tipo</option>
+                                                <option value="EXPENSE">Gasto</option>
+                                                <option value="INCOME">Ingreso</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="modal-category-icon" class="form-label">Icono</label>
+                                            <input type="text" class="form-control" id="modal-category-icon" name="icon" placeholder="tag" value="tag">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="modal-category-color" class="form-label">Color</label>
+                                            <input type="color" class="form-control form-control-color" id="modal-category-color" name="color" value="#6c757d" title="Elegí un color">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-primary">Guardar categoría</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Edit Category Modal -->
+                <div class="modal fade" id="category-edit-modal" tabindex="-1" aria-labelledby="category-edit-modal-label">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="category-edit-modal-label">Editar categoría</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                            </div>
+                            <form id="category-edit-modal-form">
+                                <div class="modal-body">
+                                    <input type="hidden" id="modal-category-edit-id" name="id">
+                                    <div class="row g-3">
+                                        <div class="col-12">
+                                            <label for="modal-category-edit-name" class="form-label">Nombre</label>
+                                            <input type="text" class="form-control" id="modal-category-edit-name" name="name" required maxlength="255">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="modal-category-edit-type" class="form-label">Tipo</label>
+                                            <select class="form-select" id="modal-category-edit-type" name="type" required>
+                                                <option value="EXPENSE">Gasto</option>
+                                                <option value="INCOME">Ingreso</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="modal-category-edit-icon" class="form-label">Icono</label>
+                                            <input type="text" class="form-control" id="modal-category-edit-icon" name="icon" placeholder="tag" value="tag">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="modal-category-edit-color" class="form-label">Color</label>
+                                            <input type="color" class="form-control form-control-color" id="modal-category-edit-color" name="color" value="#6c757d" title="Elegí un color">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Delete Category Confirmation Modal -->
+                <div class="modal fade" id="category-delete-modal" tabindex="-1" aria-labelledby="category-delete-modal-label">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="category-delete-modal-label">Eliminar categoría</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p>¿Estás seguro de que querés eliminar esta categoría? Esta acción no se puede deshacer.</p>
+                                <p class="text-muted" id="category-delete-preview"></p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="button" class="btn btn-error" id="category-delete-confirm-btn">Eliminar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
 </body>
 </html>

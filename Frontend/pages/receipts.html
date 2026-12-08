@@ -20,5 +20,174 @@
     <script src="../assets/js/components.js"></script>
     <script src="../assets/js/api.js"></script>
     <script src="../assets/js/app.js"></script>
+
+
+    <!-- Screen templates are inert until app.js renders them. -->
+    <template id="pecus-template-receipts-001"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Subiendo...</template>
+    <template id="pecus-template-receipts-002"><span data-lucide="upload" class="receipts-btn-icon"></span><span>Subir comprobante</span></template>
+    <template id="pecus-template-receipts-003"><option value="__PECUS_SLOT_0__" __pecus_slot_1__>__PECUS_SLOT_2__</option></template>
+    <template id="pecus-template-receipts-004"><option value="__PECUS_SLOT_0__" __pecus_slot_1__>__PECUS_SLOT_2__</option></template>
+    <template id="pecus-template-receipts-005"><button type="button" class="receipts-create-movement-btn" id="receipt-confirm-button" data-receipt-id="__PECUS_SLOT_0__">Crear movimiento</button></template>
+    <template id="pecus-template-receipts-006">
+                    <section class="receipts-review-card">
+                        <h2 class="receipts-section-title">Completar datos manualmente</h2>
+
+                        <div class="receipts-alert">
+                            <span>PECUS guardó el archivo, pero todavía no extrae información. Revisá el comprobante y cargá sus datos.</span>
+                        </div>
+
+                        <button type="button" class="receipts-open-file-btn" data-receipt-file="__PECUS_SLOT_0__">
+                            <span data-lucide="file-text" class="receipts-btn-icon"></span>
+                            <span>Abrir comprobante</span>
+                        </button>
+
+                        <form id="receipt-review-form" data-receipt-id="__PECUS_SLOT_1__" class="receipts-review-form">
+                            <div class="receipts-form-row">
+                                <div class="receipts-form-group">
+                                    <label class="receipts-form-label">Monto</label>
+                                    <input id="review-amount" type="number" min="0.01" step="0.01" required class="receipts-form-control" value="__PECUS_SLOT_2__">
+                                </div>
+                                <div class="receipts-form-group">
+                                    <label class="receipts-form-label">Fecha</label>
+                                    <div class="receipts-date-wrapper">
+                                        <input id="review-date" type="date" required class="receipts-form-control" value="__PECUS_SLOT_3__" autocomplete="off">
+                                        <span data-lucide="calendar" class="receipts-date-icon"></span>
+                                    </div>
+                                </div>
+                                <div class="receipts-form-group">
+                                    <label class="receipts-form-label">Comercio</label>
+                                    <input id="review-merchant" type="text" class="receipts-form-control" value="__PECUS_SLOT_4__">
+                                </div>
+                                <div class="receipts-form-group">
+                                    <label class="receipts-form-label">Moneda</label>
+                                    <input id="review-currency" type="text" maxlength="3" required class="receipts-form-control" placeholder="Ej.: ARS" value="__PECUS_SLOT_5__">
+                                </div>
+                            </div>
+
+                            <div class="receipts-form-row">
+                                <div class="receipts-form-group receipts-form-group-full">
+                                    <label class="receipts-form-label">Descripción</label>
+                                    <input id="review-description" type="text" class="receipts-form-control" value="__PECUS_SLOT_6__">
+                                </div>
+                            </div>
+
+                            <div class="receipts-form-row">
+                                <div class="receipts-form-group">
+                                    <label class="receipts-form-label">Tipo</label>
+                                    <select id="review-operation-type" class="receipts-form-select" required>
+                                        <option value="" __pecus_slot_7__>Seleccioná un tipo</option>
+                                        <option value="EXPENSE" __pecus_slot_8__>Gasto</option>
+                                        <option value="INCOME" __pecus_slot_9__>Ingreso</option>
+                                    </select>
+                                </div>
+                                <div class="receipts-form-group">
+                                    <label class="receipts-form-label">Fuente</label>
+                                    <select id="review-source" class="receipts-form-select" required>
+                                        <option value="">Seleccioná una fuente</option>
+                                        __PECUS_SLOT_10__
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="receipts-form-row">
+                                <div class="receipts-form-group receipts-form-group-full">
+                                    <label class="receipts-form-label">Categoría</label>
+                                    <select id="review-category" class="receipts-form-select" required>
+                                        <option value="">Seleccioná una categoría</option>
+                                        __PECUS_SLOT_11__
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="receipts-form-actions">
+                                <button type="submit" class="receipts-save-btn">Guardar revisión</button>
+                                __PECUS_SLOT_12__
+                            </div>
+                        </form>
+                    </section>
+                    </template>
+    <template id="pecus-template-receipts-007">
+                    <section class="receipts-review-card receipts-review-card-empty">
+                        <h2 class="receipts-section-title">Completar datos manualmente</h2>
+                        <p class="receipts-empty-state">Sube un comprobante para completar sus datos.</p>
+                    </section>
+                    </template>
+    <template id="pecus-template-receipts-008"><div class="alert alert-danger">No se pudieron cargar los comprobantes: __PECUS_SLOT_0__</div></template>
+    <template id="pecus-template-receipts-009">
+                                        <tr>
+                                            <td>__PECUS_SLOT_0__</td>
+                                            <td>__PECUS_SLOT_1__</td>
+                                            <td>__PECUS_SLOT_2__</td>
+                                            <td><span class="receipts-status-badge __PECUS_SLOT_3__">__PECUS_SLOT_4__</span></td>
+                                            <td><button type="button" class="receipts-open-btn" data-receipt-file="__PECUS_SLOT_5__"><span data-lucide="external-link" class="receipts-btn-icon"></span>Abrir archivo</button></td>
+                                        </tr>
+                                    </template>
+    <template id="pecus-template-receipts-010"><tr><td colspan="5" class="receipts-empty-row">Todavía no hay comprobantes cargados.</td></tr></template>
+    <template id="pecus-template-receipts-011">
+            <div class="container receipts-page">
+                <!-- Breadcrumb -->
+                <nav class="receipts-breadcrumb" aria-label="breadcrumb">
+                    <span class="breadcrumb-item">PECUS</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-item breadcrumb-current">Comprobantes</span>
+                </nav>
+
+                <!-- Page Header -->
+                <header class="receipts-header">
+                    <h1 class="receipts-title">Comprobantes</h1>
+                    <p class="receipts-subtitle">Del comprobante al movimiento, con todo en orden.</p>
+                </header>
+
+                <div class="receipts-grid">
+                    <!-- Left Panel: Seleccionar comprobante -->
+                    <section class="receipts-upload-card">
+                        <h2 class="receipts-section-title">Seleccionar comprobante</h2>
+
+                        <div class="receipts-drop-zone" id="receipt-drop-zone">
+                            <div class="receipts-file-icon" data-lucide="file"></div>
+                            <button type="button" class="receipts-select-file-btn" id="receipt-select-file-btn">
+                                <span data-lucide="file" class="receipts-btn-icon"></span>
+                                <span>Seleccionar archivo</span>
+                            </button>
+                            <input type="file" id="receipt-file-input" accept=".jpg,.jpeg,.png,.pdf" class="receipts-file-input" hidden>
+                            <p class="receipts-no-files">Sin archivos seleccionados</p>
+                            <p class="receipts-file-hint">Formatos permitidos: JPG, PNG, PDF. Máximo 10MB.</p>
+                        </div>
+
+                        <button type="button" class="receipts-upload-btn" id="receipt-upload-btn" disabled>
+                            <span data-lucide="upload" class="receipts-btn-icon"></span>
+                            <span>Subir comprobante</span>
+                        </button>
+                    </section>
+
+                    <!-- Right Panel: Completar datos manualmente -->
+                    __PECUS_SLOT_0__
+                </div>
+
+                <!-- Comprobantes recientes -->
+                <section class="receipts-list-card">
+                    <h2 class="receipts-section-title">Comprobantes recientes</h2>
+
+                    __PECUS_SLOT_1__
+
+                    <div class="receipts-table-wrapper">
+                        <table class="receipts-table">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Comercio</th>
+                                    <th>Monto</th>
+                                    <th>Estado</th>
+                                    <th>Archivo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!--__PECUS_SLOT_2__-->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </template>
 </body>
 </html>

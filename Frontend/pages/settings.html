@@ -20,5 +20,154 @@
     <script src="../assets/js/components.js"></script>
     <script src="../assets/js/api.js"></script>
     <script src="../assets/js/app.js"></script>
+
+
+    <!-- Screen templates are inert until app.js renders them. -->
+    <template id="pecus-template-settings-001">
+            <div class="configuracion-page">
+                <!-- Breadcrumb -->
+                <div class="configuracion-breadcrumb">
+                    <span>PECUS</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-current">Configuración</span>
+                </div>
+
+                <!-- Page Header -->
+                <div class="configuracion-header">
+                    <h1 class="configuracion-title">Configuración</h1>
+                    <p class="configuracion-subtitle">Tu perfil y tus preferencias, a tu manera.</p>
+                </div>
+
+                <!-- Área de trabajo dos columnas -->
+                <div class="configuracion-workspace">
+                    <!-- Columna Perfil -->
+                    <div class="configuracion-col-profile">
+                        <div class="configuracion-section">
+                            <div class="configuracion-section-header">
+                                <h2 class="configuracion-section-title">Perfil</h2>
+                            </div>
+                            <div class="configuracion-section-body">
+                                <div class="configuracion-item">
+                                    <span class="configuracion-label">Nombre</span>
+                                    <span class="configuracion-value">__PECUS_SLOT_0__</span>
+                                </div>
+                                <div class="configuracion-item">
+                                    <span class="configuracion-label">Email</span>
+                                    <span class="configuracion-value">__PECUS_SLOT_1__</span>
+                                </div>
+                                <div class="configuracion-item">
+                                    <span class="configuracion-label">Teléfono</span>
+                                    <span class="configuracion-value">__PECUS_SLOT_2__</span>
+                                </div>
+                                <div class="configuracion-item">
+                                    <span class="configuracion-label">Foto de perfil</span>
+                                    <div class="configuracion-avatar-row d-flex align-items-center">
+                                        <div class="configuracion-avatar me-3">
+                                            <i data-lucide="user-circle"></i>
+                                        </div>
+                                        <button type="button" class="btn btn-outline btn-sm" data-bs-toggle="modal" data-bs-target="#avatar-modal">Cambiar foto</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Columna Preferencias -->
+                    <div class="configuracion-col-prefs">
+                        <div class="configuracion-section">
+                            <div class="configuracion-section-header">
+                                <h2 class="configuracion-section-title">Preferencias</h2>
+                            </div>
+                            <div class="configuracion-section-body">
+                                <div class="configuracion-item">
+                                    <span class="configuracion-label">Notificaciones push</span>
+                                    <div class="configuracion-toggle">
+                                        <input type="checkbox" id="push-notifications" __pecus_slot_3__>
+                                        <label class="configuracion-slider" for="push-notifications"></label>
+                                    </div>
+                                </div>
+                                <div class="configuracion-item">
+                                    <span class="configuracion-label">Notificaciones por email</span>
+                                    <div class="configuracion-toggle">
+                                        <input type="checkbox" id="email-notifications" __pecus_slot_4__>
+                                        <label class="configuracion-slider" for="email-notifications"></label>
+                                    </div>
+                                </div>
+                                <div class="configuracion-item">
+                                    <span class="configuracion-label">Modo oscuro</span>
+                                    <div class="configuracion-toggle">
+                                        <input type="checkbox" id="dark-mode" __pecus_slot_5__>
+                                        <label class="configuracion-slider" for="dark-mode"></label>
+                                    </div>
+                                </div>
+                                <div class="configuracion-item">
+                                    <span class="configuracion-label">Moneda por defecto</span>
+                                    <select class="form-select form-select-sm configuracion-select" id="default-currency">
+                                        <option value="ARS" __pecus_slot_6__>ARS (Peso argentino)</option>
+                                        <option value="USD" __pecus_slot_7__>USD (Dólar estadounidense)</option>
+                                        <option value="EUR" __pecus_slot_8__>EUR (Euro)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="configuracion-save">
+                                <button type="button" class="btn btn-primary configuracion-btn-save" id="save-preferences-btn">
+                                    <i class="me-1" data-lucide="save"></i> Guardar preferencias
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="configuracion-section">
+                            <div class="configuracion-section-header">
+                                <h2 class="configuracion-section-title">Configuración general</h2>
+                            </div>
+                            <div class="configuracion-section-body">
+                                <div class="configuracion-item">
+                                    <span class="configuracion-label">Inicio de sesión automático</span>
+                                    <div class="configuracion-toggle">
+                                        <input type="checkbox" id="auto-login" __pecus_slot_9__>
+                                        <label class="configuracion-slider" for="auto-login"></label>
+                                    </div>
+                                </div>
+                                <div class="configuracion-item">
+                                    <span class="configuracion-label">Sincronización automática</span>
+                                    <div class="configuracion-toggle">
+                                        <input type="checkbox" id="auto-sync" __pecus_slot_10__>
+                                        <label class="configuracion-slider" for="auto-sync"></label>
+                                    </div>
+                                </div>
+                                <div class="configuracion-item">
+                                    <span class="configuracion-label">Copias de seguridad</span>
+                                    <div class="configuracion-toggle">
+                                        <input type="checkbox" id="backups" __pecus_slot_11__>
+                                        <label class="configuracion-slider" for="backups"></label>
+                                    </div>
+                                </div>
+                                <div class="configuracion-item">
+                                    <span class="configuracion-label">Versión de la app</span>
+                                    <span class="configuracion-value">1.0.0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Avatar Modal -->
+                <div class="modal fade" id="avatar-modal" tabindex="-1" aria-labelledby="avatar-modal-label">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="avatar-modal-label">Cambiar foto de perfil</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p class="text-muted">La funcionalidad de foto de perfil estará disponible próximamente.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
+    <template id="pecus-template-settings-002"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Guardando...</template>
+    <template id="pecus-template-settings-003"><i class="me-1" data-lucide="save"></i> Guardar preferencias</template>
 </body>
 </html>

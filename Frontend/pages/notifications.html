@@ -20,5 +20,79 @@
     <script src="../assets/js/components.js"></script>
     <script src="../assets/js/api.js"></script>
     <script src="../assets/js/app.js"></script>
+
+
+    <!-- Screen templates are inert until app.js renders them. -->
+    <template id="pecus-template-notifications-001">
+                <div class="notificaciones-actions">
+                    <button type="button" class="btn btn-outline notificaciones-btn-mark-all" id="mark-all-read-btn">
+                        <i class="me-1" data-lucide="check-circle"></i> Marcar todas como leídas
+                    </button>
+                </div>
+                </template>
+    <template id="pecus-template-notifications-002">
+                    <div class="notificaciones-list">
+                        __PECUS_SLOT_0__
+                    </div>
+                    __PECUS_SLOT_1__
+                    </template>
+    <template id="pecus-template-notifications-003">
+                    <div class="notificaciones-empty-state">
+                        <div class="notificaciones-empty-icon">
+                            <i data-lucide="bell"></i>
+                        </div>
+                        <p class="notificaciones-empty-title">No hay notificaciones.</p>
+                    </div>
+                    </template>
+    <template id="pecus-template-notifications-004">
+            <div class="notificaciones-page">
+                <!-- Breadcrumb -->
+                <div class="notificaciones-breadcrumb">
+                    <span>PECUS</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-current">Notificaciones</span>
+                </div>
+
+                <!-- Page Header -->
+                <div class="notificaciones-header">
+                    <h1 class="notificaciones-title">Notificaciones</h1>
+                    <p class="notificaciones-subtitle">Tus novedades, sin perder el foco.</p>
+                </div>
+
+                __PECUS_SLOT_0__
+
+                <!-- Área de trabajo -->
+                <div class="notificaciones-workspace">
+                    __PECUS_SLOT_1__
+                </div>
+            </div>
+        </template>
+    <template id="pecus-template-notifications-005"><a href="__PECUS_SLOT_0__" class="btn btn-sm btn-outline-primary">Ver detalles</a></template>
+    <template id="pecus-template-notifications-006">
+                    <button type="button" class="btn btn-sm btn-outline mark-read-btn" data-notification-id="__PECUS_SLOT_0__" title="Marcar como leída" aria-label="Marcar notificación como leída">
+                        <i data-lucide="check"></i>
+                    </button>
+                    </template>
+    <template id="pecus-template-notifications-007">
+            <div class="list-group-item list-group-item-action __PECUS_SLOT_0__" data-notification-id="__PECUS_SLOT_1__">
+                <div class="d-flex align-items-start">
+                    <div class="notification-icon __PECUS_SLOT_2__ me-3">
+                        <i data-lucide="__PECUS_SLOT_3__"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="d-flex justify-content-between">
+                            <h6 class="mb-1 __PECUS_SLOT_4__">__PECUS_SLOT_5__</h6>
+                            <small class="text-muted">__PECUS_SLOT_6__</small>
+                        </div>
+                        <p class="mb-1 text-muted small">__PECUS_SLOT_7__</p>
+                        __PECUS_SLOT_8__
+                    </div>
+                    __PECUS_SLOT_9__
+                    <button type="button" class="btn btn-sm btn-outline delete-notification-btn" data-notification-id="__PECUS_SLOT_10__" title="Eliminar" aria-label="Eliminar notificación">
+                        <i data-lucide="trash-2"></i>
+                    </button>
+                </div>
+            </div>
+        </template>
 </body>
 </html>

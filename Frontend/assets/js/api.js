@@ -1,4 +1,4 @@
-const PECUS_API_BASE_URL = window.PECUS_API_BASE_URL || 'http://localhost:8000/api';
+const PECUS_API_BASE_URL = window.PECUS_API_BASE_URL || 'http://localhost:8001/api';
 
 class PecusApiClient {
     constructor(baseUrl) {
@@ -110,6 +110,7 @@ class PecusApiClient {
 
         if (data?.token) {
             this.setToken(data.token);
+            localStorage.removeItem('pecus_onboarding_source_id');
             this.saveUserData(data.user);
         }
 
@@ -365,7 +366,11 @@ window.addEventListener('DOMContentLoaded', () => {
             }
 
             submitButton.disabled = true;
-            submitButton.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Ingresando...';
+            const spinner = document.createElement('span');
+            spinner.className = 'spinner-border spinner-border-sm me-2';
+            spinner.setAttribute('role', 'status');
+            spinner.setAttribute('aria-hidden', 'true');
+            submitButton.replaceChildren(spinner, document.createTextNode('Ingresando...'));
 
             try {
                 await window.PecusApi.login(email, password);
@@ -375,7 +380,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 Toast?.show(error.message || 'No se pudo iniciar sesión.', 'error');
             } finally {
                 submitButton.disabled = false;
-                submitButton.innerHTML = 'Iniciar sesión';
+                submitButton.textContent = 'Iniciar sesión';
             }
         });
     }
@@ -407,7 +412,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
             try {
                 await window.PecusApi.register({ name, surname, email, password, password_confirmation: confirmPassword });
-                window.location.href = 'dashboard.html';
+                window.location.href = 'onboarding.html';
             } catch (error) {
                 console.error(error);
                 Toast?.show(error.message || 'No se pudo crear la cuenta.', 'error');

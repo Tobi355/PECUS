@@ -20,5 +20,96 @@
     <script src="../assets/js/components.js"></script>
     <script src="../assets/js/api.js"></script>
     <script src="../assets/js/app.js"></script>
+
+
+    <!-- Screen templates are inert until app.js renders them. -->
+    <template id="pecus-template-assistant-001">
+            <div class="asistente-page">
+                <!-- Breadcrumb -->
+                <div class="asistente-breadcrumb">
+                    <span>PECUS</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-current">Asistente financiero</span>
+                </div>
+
+                <!-- Page Header -->
+                <div class="asistente-header">
+                    <h1 class="asistente-title">Asistente financiero</h1>
+                    <p class="asistente-subtitle">Un espacio para comprender mejor tu dinero.</p>
+                </div>
+
+                <!-- Chat Card -->
+                <div class="asistente-chat-card">
+                    <div class="asistente-chat-header">
+                        <h2 class="asistente-chat-title">Chat con tu asistente</h2>
+                        <div class="asistente-chat-separator"></div>
+                        <span class="asistente-chat-status">IA · Conversación de ejemplo</span>
+                    </div>
+
+                    <!-- Conversation -->
+                    <div class="asistente-conversation">
+                        <!-- Mensaje 1: Asistente -->
+                        <div class="asistente-message asistente-message--assistant">
+                            <div class="asistente-avatar">
+                                <i data-lucide="user"></i>
+                            </div>
+                            <div class="asistente-message-content">
+                                <span class="asistente-message-author">Asistente PECUS</span>
+                                <div class="asistente-message-bubble asistente-message-bubble--assistant">
+                                    <p class="asistente-message-text">Hola, Tobias. Soy tu asistente financiero de PECUS.<br>Puedo ayudarte a organizar tus gastos, presupuestos y metas.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mensaje 2: Usuario -->
+                        <div class="asistente-message asistente-message--user">
+                            <div class="asistente-message-content asistente-message-content--user">
+                                <span class="asistente-message-author">Tú</span>
+                                <div class="asistente-message-bubble asistente-message-bubble--user">
+                                    <p class="asistente-message-text asistente-message-text--user">Quiero empezar a ahorrar. ¿Cómo puedo organizarme?</p>
+                                </div>
+                            </div>
+                            <div class="asistente-avatar asistente-avatar--placeholder">
+                                <i data-lucide="user"></i>
+                            </div>
+                        </div>
+
+                        <!-- Mensaje 3: Asistente -->
+                        <div class="asistente-message asistente-message--assistant">
+                            <div class="asistente-avatar">
+                                <i data-lucide="user"></i>
+                            </div>
+                            <div class="asistente-message-content">
+                                <span class="asistente-message-author">Asistente PECUS</span>
+                                <div class="asistente-message-bubble asistente-message-bubble--assistant">
+                                    <p class="asistente-message-text asistente-message-text--bold">¡Claro! Podemos empezar con un plan sencillo:</p>
+                                    <p class="asistente-message-text">1. Revisa tus movimientos y separa los gastos fijos de los variables.<br>2. Define una meta de ahorro que puedas sostener cada mes.<br>3. Reserva ese importe al cobrar y ajusta tus presupuestos.</p>
+                                    <p class="asistente-message-text asistente-message-text--bold">¿Prefieres empezar por tus gastos o por una meta de ahorro?</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Suggestions -->
+                    <div class="asistente-suggestions">
+                        <button type="button" class="asistente-suggestion">Revisar mis gastos</button>
+                        <button type="button" class="asistente-suggestion">Definir una meta de ahorro</button>
+                        <button type="button" class="asistente-suggestion">Organizar mi presupuesto</button>
+                    </div>
+
+                    <!-- Separator -->
+                    <div class="asistente-message-separator"></div>
+
+                    <!-- Message Input -->
+                    <div class="asistente-input-card">
+                        <textarea class="asistente-input" placeholder="Escribe tu consulta financiera…" rows="1"></textarea>
+                        <button type="button" class="asistente-send-btn">Enviar</button>
+                    </div>
+
+                    <!-- Disclaimer -->
+                    <p class="asistente-disclaimer">Conversación de ejemplo · La IA puede cometer errores. La orientación no sustituye el asesoramiento financiero profesional.</p>
+                </div>
+            </div>
+        </template>
 </body>
 </html>

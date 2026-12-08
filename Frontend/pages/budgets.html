@@ -20,5 +20,224 @@
     <script src="../assets/js/components.js"></script>
     <script src="../assets/js/api.js"></script>
     <script src="../assets/js/app.js"></script>
+
+
+    <!-- Screen templates are inert until app.js renders them. -->
+    <template id="pecus-template-budgets-001"><div class="alert alert-danger mb-4">No se pudieron cargar los presupuestos: __PECUS_SLOT_0__</div></template>
+    <template id="pecus-template-budgets-002"><span class="presupuesto-badge excedido">Excedido</span></template>
+    <template id="pecus-template-budgets-003"><span class="presupuesto-badge cerca">Cerca del límite</span></template>
+    <template id="pecus-template-budgets-004">
+                            <div class="presupuesto-card">
+                                <div class="presupuesto-card-header">
+                                    <div class="presupuesto-category-icon">
+                                        <i data-lucide="__PECUS_SLOT_0__"></i>
+                                    </div>
+                                    <div class="presupuesto-category-info">
+                                        <h2 class="presupuesto-category-name">__PECUS_SLOT_1__</h2>
+                                        <span class="presupuesto-frequency">__PECUS_SLOT_2__</span>
+                                    </div>
+                                    <div class="presupuesto-actions">
+                                        <button type="button" class="presupuesto-btn-edit" data-budget-edit="__PECUS_SLOT_3__" title="Editar">
+                                            <i data-lucide="edit-2"></i><span>Editar</span>
+                                        </button>
+                                        <button type="button" class="presupuesto-btn-delete" data-budget-delete="__PECUS_SLOT_4__" title="Eliminar presupuesto" aria-label="Eliminar presupuesto">
+                                            <i data-lucide="trash-2"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="presupuesto-amount">
+                                    $__PECUS_SLOT_5__ / $__PECUS_SLOT_6__ __PECUS_SLOT_7__
+                                </div>
+                                <div class="presupuesto-progress-bar">
+                                    <div class="presupuesto-progress-fill __PECUS_SLOT_8__" data-progress="__PECUS_SLOT_9__"></div>
+                                </div>
+                                <div class="presupuesto-progress-detail">
+                                    <span class="presupuesto-progress-category">__PECUS_SLOT_10__</span>
+                                    <span class="presupuesto-progress-period">__PECUS_SLOT_11__</span>
+                                </div>
+                                __PECUS_SLOT_12__
+                                <div class="presupuesto-disponible">
+                                    <span class="presupuesto-disponible-label">Disponible</span>
+                                    <span class="presupuesto-disponible-amount">$__PECUS_SLOT_13__</span>
+                                </div>
+                            </div>
+                        </template>
+    <template id="pecus-template-budgets-005">
+                        <div class="presupuestos-empty-state">
+                            <div class="presupuestos-empty-icon">
+                                <i data-lucide="wallet"></i>
+                            </div>
+                            <p class="presupuestos-empty-title">No hay presupuestos creados aún.</p>
+                            <p class="presupuestos-empty-subtitle">¡Creá tu primer presupuesto!</p>
+                            <button type="button" class="presupuestos-btn-nuevo" data-bs-toggle="modal" data-bs-target="#budget-create-modal">
+                                <i class="me-2" data-lucide="plus"></i> Nuevo presupuesto
+                            </button>
+                        </div>
+                    </template>
+    <template id="pecus-template-budgets-006"><option value="__PECUS_SLOT_0__">__PECUS_SLOT_1__</option></template>
+    <template id="pecus-template-budgets-007"><option value="__PECUS_SLOT_0__">__PECUS_SLOT_1__</option></template>
+    <template id="pecus-template-budgets-008">
+            <div class="presupuestos-page">
+                <!-- Breadcrumb -->
+                <div class="presupuestos-breadcrumb">
+                    <span>PECUS</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-current">Presupuestos</span>
+                </div>
+
+                <!-- Page Header -->
+                <div class="presupuestos-header">
+                    <h1 class="presupuestos-title">Presupuestos</h1>
+                    <p class="presupuestos-subtitle">Definí tus límites. Ganá claridad para decidir.</p>
+                </div>
+
+                <!-- Action Button -->
+                <div class="presupuestos-actions">
+                    <button type="button" class="btn btn-primary-outline presupuestos-btn-nuevo" data-bs-toggle="modal" data-bs-target="#budget-create-modal">
+                        <i class="me-2" data-lucide="plus"></i> Nuevo presupuesto
+                    </button>
+                </div>
+
+                __PECUS_SLOT_0__
+
+                <!-- Área de trabajo -->
+                <div class="presupuestos-workspace">
+                    __PECUS_SLOT_1__
+
+                    <div class="presupuesto-disponible-card">
+                        <div class="presupuesto-disponible-label">Disponible</div>
+                        <div class="presupuesto-disponible-amount">$25.000</div>
+                        <div class="presupuesto-disponible-currency">ARS</div>
+                    </div>
+                </div>
+
+                <!-- Create Budget Modal -->
+                <div class="modal fade" id="budget-create-modal" tabindex="-1" aria-labelledby="budget-create-modal-label">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="budget-create-modal-label">Nuevo presupuesto</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                            </div>
+                            <form id="budget-create-form">
+                                <div class="modal-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label for="budget-category" class="form-label">Categoría</label>
+                                            <select class="form-select" id="budget-category" name="category_id" required>
+                                                <option value="">Seleccioná una categoría de gasto</option>
+                                                __PECUS_SLOT_2__
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="budget-period" class="form-label">Período</label>
+                                            <select class="form-select" id="budget-period" name="period" required>
+                                                <option value="WEEKLY">Semanal</option>
+                                                <option value="MONTHLY" selected>Mensual</option>
+                                                <option value="YEARLY">Anual</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="budget-amount" class="form-label">Monto</label>
+                                            <input type="number" class="form-control" id="budget-amount" name="amount" min="0.01" step="0.01" required>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="budget-currency" class="form-label">Moneda</label>
+                                            <input type="text" class="form-control" id="budget-currency" name="currency" maxlength="3" placeholder="ARS" required value="ARS">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="budget-start-date" class="form-label">Fecha inicio</label>
+                                            <input type="date" class="form-control" id="budget-start-date" name="start_date" required>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="budget-end-date" class="form-label">Fecha fin (opcional)</label>
+                                            <input type="date" class="form-control" id="budget-end-date" name="end_date">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-primary">Guardar presupuesto</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Edit Budget Modal -->
+                <div class="modal fade" id="budget-edit-modal" tabindex="-1" aria-labelledby="budget-edit-modal-label">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="budget-edit-modal-label">Editar presupuesto</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                            </div>
+                            <form id="budget-edit-form">
+                                <div class="modal-body">
+                                    <input type="hidden" id="budget-edit-id" name="id">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label for="budget-edit-category" class="form-label">Categoría</label>
+                                            <select class="form-select" id="budget-edit-category" name="category_id" required>
+                                                <option value="">Seleccioná una categoría de gasto</option>
+                                                __PECUS_SLOT_3__
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="budget-edit-period" class="form-label">Período</label>
+                                            <select class="form-select" id="budget-edit-period" name="period" required>
+                                                <option value="WEEKLY">Semanal</option>
+                                                <option value="MONTHLY">Mensual</option>
+                                                <option value="YEARLY">Anual</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="budget-edit-amount" class="form-label">Monto</label>
+                                            <input type="number" class="form-control" id="budget-edit-amount" name="amount" min="0.01" step="0.01" required>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="budget-edit-currency" class="form-label">Moneda</label>
+                                            <input type="text" class="form-control" id="budget-edit-currency" name="currency" maxlength="3" placeholder="ARS" required value="ARS">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="budget-edit-start-date" class="form-label">Fecha inicio</label>
+                                            <input type="date" class="form-control" id="budget-edit-start-date" name="start_date" required>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="budget-edit-end-date" class="form-label">Fecha fin (opcional)</label>
+                                            <input type="date" class="form-control" id="budget-edit-end-date" name="end_date">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Delete Budget Confirmation Modal -->
+                <div class="modal fade" id="budget-delete-modal" tabindex="-1" aria-labelledby="budget-delete-modal-label">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="budget-delete-modal-label">Eliminar presupuesto</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p>¿Estás seguro de que querés eliminar este presupuesto? Esta acción no se puede deshacer.</p>
+                                <p class="text-muted" id="budget-delete-preview"></p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="button" class="btn btn-error" id="budget-delete-confirm-btn">Eliminar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
 </body>
 </html>

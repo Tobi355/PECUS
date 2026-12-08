@@ -46,14 +46,14 @@ Importante: la base de datos queda limpia por defecto. No se crean usuarios ni r
 Inicia el backend:
 
 ```bash
-php artisan serve
+php artisan serve --port=8001
 ```
 
 La API quedará disponible en:
 
-- http://localhost:8000/api
+- http://localhost:8001/api
 
-Registrate desde la pantalla de registro. Cada cuenta nueva recibe categorías iniciales; no se crean cuentas ni movimientos de demostración.
+Registrate desde la pantalla de registro. Cada cuenta nueva recibe categorías iniciales y pasa por un onboarding para configurar una fuente, elegir categorías y guardar preferencias antes de llegar al Dashboard. No se crean cuentas ni movimientos de demostración.
 
 ## 4) Frontend
 
@@ -69,15 +69,15 @@ Luego abre en el navegador:
 
 ## 5) Flujo inicial
 
-1. Registrate e inicia sesión.
-2. Crea una fuente financiera.
+1. Registrate y completa el onboarding: crea una fuente, conserva las categorías que vas a usar y guarda tus preferencias.
+2. Al finalizar, PECUS te lleva al Dashboard.
 3. Ve a Comprobantes y sube una imagen o PDF.
 4. PECUS guardará el archivo, sin extraer datos automáticamente.
 5. Completa manualmente los datos y selecciona una fuente y categoría.
 6. Confirma para crear el movimiento.
-8. Verifica el movimiento generado en Movimientos.
-9. Vuelve al Dashboard y valida que cambió el balance.
-10. Recarga la página para comprobar persistencia.
+7. Verifica el movimiento generado en Movimientos.
+8. Vuelve al Dashboard y valida que cambió el balance.
+9. Recarga la página para comprobar persistencia.
 
 ## 6) Verificación de funcionamiento
 
@@ -104,7 +104,7 @@ php artisan test
 
 Si el navegador muestra error CORS:
 
-- asegurate de que el backend esté corriendo en puerto 8000
+- asegurate de que el backend esté corriendo en puerto 8001
 - asegurate de que el frontend esté en 8080
 - revisa que la API esté respondiendo con `Access-Control-Allow-Origin` permitido para `http://localhost:8080`
 
@@ -115,7 +115,7 @@ Si el navegador muestra error CORS:
 - prueba con:
 
 ```bash
-curl -X POST http://localhost:8000/api/login \
+curl -X POST http://localhost:8001/api/login \
   -H "Content-Type: application/json" \
   -d '{"email":"tu@email.com","password":"tu-contraseña"}'
 ```
@@ -129,7 +129,7 @@ curl -X POST http://localhost:8000/api/login \
 
 El estado esperado de las funcionalidades conectadas es:
 
-- el backend responde en localhost:8000
+- el backend responde en localhost:8001
 - el frontend se abre en localhost:8080
 - el login funciona
 - aparecen datos reales del Dashboard

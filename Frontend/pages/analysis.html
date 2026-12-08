@@ -21,5 +21,149 @@
     <script src="../assets/js/components.js"></script>
     <script src="../assets/js/api.js"></script>
     <script src="../assets/js/app.js"></script>
+
+
+    <!-- Screen templates are inert until app.js renders them. -->
+    <template id="pecus-template-analysis-001">
+                                <div class="analisis-donut">
+                                    <div class="analisis-donut-circle analisis-donut-circle--alimentacion"></div>
+                                    <div class="analisis-donut-percentage">100%</div>
+                                </div>
+                                <div class="analisis-donut-info">
+                                    <div class="analisis-donut-label">Alimentación</div>
+                                    <div class="analisis-donut-amount">$10</div>
+                                </div>
+                                </template>
+    <template id="pecus-template-analysis-002"><p class="text-muted mb-0">No hay datos de distribución de gastos.</p></template>
+    <template id="pecus-template-analysis-003">
+                                <div class="analisis-source-header">mp</div>
+                                <div class="analisis-source-bar">
+                                    <div class="analisis-source-bar-fill analisis-source-bar-fill--primary w-100"></div>
+                                </div>
+                                <div class="analisis-source-axis">
+                                    <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+                                </div>
+                                <div class="analisis-source-total">$10</div>
+                                </template>
+    <template id="pecus-template-analysis-004"><p class="text-muted mb-0">No hay datos de gastos por fuente.</p></template>
+    <template id="pecus-template-analysis-005">
+            <div class="analisis-page">
+                <!-- Breadcrumb -->
+                <div class="analisis-breadcrumb">
+                    <span>PECUS</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-current">Análisis</span>
+                </div>
+
+                <!-- Page Header -->
+                <div class="analisis-header">
+                    <div class="analisis-header-content">
+                        <h1 class="analisis-title">Análisis</h1>
+                        <p class="analisis-subtitle">Entendé cómo se mueve tu dinero.</p>
+                    </div>
+                    <div class="analisis-period-selector">
+                        <button type="button" class="analisis-period-btn active" data-analysis-period="month">Mes</button>
+                        <button type="button" class="analisis-period-btn" data-analysis-period="quarter">Trimestre</button>
+                        <button type="button" class="analisis-period-btn" data-analysis-period="year">Año</button>
+                    </div>
+                </div>
+
+                <!-- Workspace -->
+                <div class="analisis-workspace">
+                    <!-- Section: Resumen del período -->
+                    <h2 class="analisis-section-title">Resumen del período</h2>
+
+                    <!-- Stats Grid -->
+                    <div class="analisis-stats-grid">
+                        <div class="analisis-stat-card">
+                            <div class="analisis-stat-value">$__PECUS_SLOT_0__</div>
+                            <div class="analisis-stat-label">Ingresos</div>
+                        </div>
+                        <div class="analisis-stat-card">
+                            <div class="analisis-stat-value">$__PECUS_SLOT_1__</div>
+                            <div class="analisis-stat-label">Gastos</div>
+                        </div>
+                        <div class="analisis-stat-card analisis-stat-card--active">
+                            <div class="analisis-stat-value">$__PECUS_SLOT_2__</div>
+                            <div class="analisis-stat-label">Balance</div>
+                        </div>
+                        <div class="analisis-stat-card">
+                            <div class="analisis-stat-value">$__PECUS_SLOT_3__</div>
+                            <div class="analisis-stat-label">Saldo total en fuentes</div>
+                        </div>
+                        <div class="analisis-stat-card">
+                            <div class="analisis-stat-value">__PECUS_SLOT_4__</div>
+                            <div class="analisis-stat-label">Movimientos confirmados</div>
+                        </div>
+                    </div>
+
+                    <!-- Row: Evolución financiera + Distribución de gastos -->
+                    <div class="analisis-row">
+                        <div class="analisis-card analisis-card--large">
+                            <div class="analisis-card-header">
+                                <h3 class="analisis-card-title">Evolución financiera</h3>
+                                <p class="analisis-card-subtitle">Evolución mensual</p>
+                            </div>
+                            <div class="analisis-card-body">
+                                <div class="analisis-chart-legend">
+                                    <div class="analisis-legend-item analisis-legend-item--ingresos">
+                                        <span class="analisis-legend-dot"></span>
+                                        <span class="analisis-legend-label">Ingresos</span>
+                                    </div>
+                                    <div class="analisis-legend-item analisis-legend-item--gastos">
+                                        <span class="analisis-legend-dot"></span>
+                                        <span class="analisis-legend-label">Gastos</span>
+                                    </div>
+                                    <div class="analisis-legend-item analisis-legend-item--balance">
+                                        <span class="analisis-legend-dot"></span>
+                                        <span class="analisis-legend-label">Balance</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="analisis-card analisis-card--small">
+                            <div class="analisis-card-header">
+                                <h3 class="analisis-card-title">Distribución de gastos</h3>
+                            </div>
+                            <div class="analisis-card-body analisis-donut-card">
+                                __PECUS_SLOT_5__
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row: Ingresos vs Gastos + Gastos por fuente -->
+                    <div class="analisis-row">
+                        <div class="analisis-card analisis-card--medium">
+                            <div class="analisis-card-header">
+                                <h3 class="analisis-card-title">Ingresos vs Gastos</h3>
+                                <p class="analisis-card-subtitle">Últimos 6 meses</p>
+                            </div>
+                            <div class="analisis-card-body">
+                                <div class="analisis-chart-legend">
+                                    <div class="analisis-legend-item analisis-legend-item--ingresos">
+                                        <span class="analisis-legend-dot"></span>
+                                        <span class="analisis-legend-label">Ingresos</span>
+                                    </div>
+                                    <div class="analisis-legend-item analisis-legend-item--gastos">
+                                        <span class="analisis-legend-dot"></span>
+                                        <span class="analisis-legend-label">Gastos</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="analisis-card analisis-card--medium">
+                            <div class="analisis-card-header">
+                                <h3 class="analisis-card-title">Gastos por fuente</h3>
+                            </div>
+                            <div class="analisis-card-body analisis-source-card">
+                                __PECUS_SLOT_6__
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
 </body>
 </html>

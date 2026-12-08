@@ -20,5 +20,384 @@
     <script src="../assets/js/components.js"></script>
     <script src="../assets/js/api.js"></script>
     <script src="../assets/js/app.js"></script>
+
+
+    <!-- Screen templates are inert until app.js renders them. -->
+    <template id="pecus-template-movements-001"><option value="__PECUS_SLOT_0__">__PECUS_SLOT_1__</option></template>
+    <template id="pecus-template-movements-002"><option value="__PECUS_SLOT_0__">__PECUS_SLOT_1__</option></template>
+    <template id="pecus-template-movements-003"><tr class="movements-row-separator"><td colspan="7"><div class="row-separator"></div></td></tr></template>
+    <template id="pecus-template-movements-004">
+                                            <tr class="movements-row">
+                                                <td>__PECUS_SLOT_0__</td>
+                                                <td>__PECUS_SLOT_1__</td>
+                                                <td>__PECUS_SLOT_2__</td>
+                                                <td>
+                                                    <span class="category-badge category-color-badge" data-template-color="__PECUS_SLOT_3__">__PECUS_SLOT_4__</span>
+                                                </td>
+                                                <td>
+                                                    <span class="type-badge __PECUS_SLOT_5__">__PECUS_SLOT_6__</span>
+                                                </td>
+                                                <td class="text-end __PECUS_SLOT_7__">
+                                                    __PECUS_SLOT_8__$__PECUS_SLOT_9__
+                                                </td>
+                                                <td class="text-end">
+                                                    <div class="table-actions">
+                                                        <button type="button" class="table-action-btn edit" data-movement-edit="__PECUS_SLOT_10__" title="Editar" aria-label="Editar movimiento">
+                                                            <i data-lucide="edit-2" class="table-action-icon"></i>
+                                                        </button>
+                                                        <button type="button" class="table-action-btn delete" data-movement-delete="__PECUS_SLOT_11__" title="Eliminar" aria-label="Eliminar movimiento">
+                                                            <i data-lucide="trash-2" class="table-action-icon"></i>
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            __PECUS_SLOT_12__
+                                        </template>
+    <template id="pecus-template-movements-005"><li class="pagination-ellipsis"><span aria-hidden="true">…</span></li></template>
+    <template id="pecus-template-movements-006">
+                                        <li><button type="button" class="pagination-item __PECUS_SLOT_0__" data-page="__PECUS_SLOT_1__" __pecus_slot_2__>__PECUS_SLOT_1__</button></li>
+                                    </template>
+    <template id="pecus-template-movements-007">
+                        <div class="movements-pagination">
+                            <nav aria-label="Paginación de movimientos">
+                                <ul class="pagination-custom">
+                                    <li><button type="button" class="pagination-item __PECUS_SLOT_0__" data-page="__PECUS_SLOT_1__" __pecus_slot_2__ aria-label="Página anterior"><i data-lucide="chevron-left" class="pagination-icon" aria-hidden="true"></i></button></li>
+                                    __PECUS_SLOT_3__
+                                    <li><button type="button" class="pagination-item __PECUS_SLOT_4__" data-page="__PECUS_SLOT_5__" __pecus_slot_6__ aria-label="Página siguiente"><i data-lucide="chevron-right" class="pagination-icon" aria-hidden="true"></i></button></li>
+                                </ul>
+                            </nav>
+                        </div>
+                        </template>
+    <template id="pecus-template-movements-008">
+                        <div class="movements-table-wrapper">
+                            <table class="movements-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Fecha</th>
+                                        <th scope="col">Descripción</th>
+                                        <th scope="col">Fuente</th>
+                                        <th scope="col">Categoría</th>
+                                        <th scope="col">Tipo</th>
+                                        <th scope="col" class="text-end">Monto</th>
+                                        <th scope="col" class="text-end movements-actions-column">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!--__PECUS_SLOT_0__-->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        __PECUS_SLOT_1__
+                        </template>
+    <template id="pecus-template-movements-009">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">
+                                <i data-lucide="list"></i>
+                            </div>
+                            <h6 class="empty-state-title">No hay movimientos</h6>
+                            <p class="empty-state-description">No se encontraron movimientos con los filtros actuales.</p>
+                            <button type="button" class="btn btn-primary" id="movement-create-btn-empty" data-bs-toggle="modal" data-bs-target="#movement-create-modal">
+                                <i class="me-2" data-lucide="plus"></i> Crear primer movimiento
+                            </button>
+                        </div>
+                        </template>
+    <template id="pecus-template-movements-010"><option value="__PECUS_SLOT_0__">__PECUS_SLOT_1__</option></template>
+    <template id="pecus-template-movements-011"><option value="__PECUS_SLOT_0__">__PECUS_SLOT_1__</option></template>
+    <template id="pecus-template-movements-012"><option value="__PECUS_SLOT_0__">__PECUS_SLOT_1__</option></template>
+    <template id="pecus-template-movements-013"><option value="__PECUS_SLOT_0__">__PECUS_SLOT_1__</option></template>
+    <template id="pecus-template-movements-014"><option value="__PECUS_SLOT_0__">__PECUS_SLOT_1__</option></template>
+    <template id="pecus-template-movements-015"><option value="__PECUS_SLOT_0__">__PECUS_SLOT_1__</option></template>
+    <template id="pecus-template-movements-016">
+            <div class="container">
+                <!-- Breadcrumb -->
+                <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+                    <span class="breadcrumb-text">PECUS / Movimientos</span>
+                </nav>
+                <div class="breadcrumb-separator"></div>
+
+                <!-- Page Header -->
+                <header class="page-header">
+                    <h1 class="page-title">Movimientos</h1>
+                    <p class="page-subtitle">Todos tus ingresos y gastos, en un mismo lugar.</p>
+                </header>
+
+                <!-- Nuevo movimiento button -->
+                <div class="page-actions">
+                    <button type="button" class="btn btn-primary btn-icon-text" id="movement-create-btn" data-bs-toggle="modal" data-bs-target="#movement-create-modal">
+                        <i data-lucide="plus" class="btn-icon"></i>
+                        <span>Nuevo movimiento</span>
+                    </button>
+                </div>
+
+                <!-- Filter Section -->
+                <section class="filter-section">
+                    <div class="filter-card">
+                        <h2 class="filter-title">Filtrar movimientos</h2>
+                        <form id="movements-filter-form" class="filter-form">
+                            <div class="filter-row">
+                                <!-- Buscar -->
+                                <div class="filter-field filter-field-search">
+                                    <label for="movement-search" class="filter-label">Buscar</label>
+                                    <div class="filter-input-wrapper">
+                                        <input type="text" class="filter-input" id="movement-search" name="search" placeholder="Descripción...">
+                                        <i data-lucide="search" class="filter-icon filter-icon-search"></i>
+                                    </div>
+                                </div>
+
+                                <!-- Categoría -->
+                                <div class="filter-field">
+                                    <label for="movement-filter-category" class="filter-label">Categoría</label>
+                                    <div class="filter-select-wrapper">
+                                        <select class="filter-select" id="movement-filter-category" name="category_id">
+                                            <option value="">Todas</option>
+                                            __PECUS_SLOT_0__
+                                        </select>
+                                        <i data-lucide="chevron-down" class="filter-icon filter-icon-chevron"></i>
+                                    </div>
+                                </div>
+
+                                <!-- Tipo -->
+                                <div class="filter-field">
+                                    <label for="movement-type" class="filter-label">Tipo</label>
+                                    <div class="filter-select-wrapper">
+                                        <select class="filter-select" id="movement-type" name="type">
+                                            <option value="">Todos</option>
+                                            <option value="INCOME">Ingresos</option>
+                                            <option value="EXPENSE">Gastos</option>
+                                            <option value="INTERNAL_TRANSFER">Transferencias internas</option>
+                                            <option value="EXTERNAL_TRANSFER">Transferencias externas</option>
+                                            <option value="REFUND">Reintegros</option>
+                                        </select>
+                                        <i data-lucide="chevron-down" class="filter-icon filter-icon-chevron"></i>
+                                    </div>
+                                </div>
+
+                                <!-- Fuente -->
+                                <div class="filter-field">
+                                    <label for="movement-filter-source" class="filter-label">Fuente</label>
+                                    <div class="filter-select-wrapper">
+                                        <select class="filter-select" id="movement-filter-source" name="source_id">
+                                            <option value="">Todas</option>
+                                            __PECUS_SLOT_1__
+                                        </select>
+                                        <i data-lucide="chevron-down" class="filter-icon filter-icon-chevron"></i>
+                                    </div>
+                                </div>
+
+                                <!-- Desde -->
+                                <div class="filter-field">
+                                    <label for="movement-date-from" class="filter-label">Desde</label>
+                                    <div class="filter-input-wrapper">
+                                        <input type="date" class="filter-input" id="movement-date-from" name="date_from">
+                                        <i data-lucide="calendar" class="filter-icon filter-icon-calendar"></i>
+                                    </div>
+                                </div>
+
+                                <!-- Hasta -->
+                                <div class="filter-field">
+                                    <label for="movement-date-to" class="filter-label">Hasta</label>
+                                    <div class="filter-input-wrapper">
+                                        <input type="date" class="filter-input" id="movement-date-to" name="date_to">
+                                        <i data-lucide="calendar" class="filter-icon filter-icon-calendar"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="filter-actions">
+                                <button type="submit" class="btn btn-filter" id="movements-filter-btn">
+                                    <i data-lucide="filter" class="btn-icon"></i>
+                                    <span>Filtrar</span>
+                                </button>
+                                <button type="button" class="btn btn-clear" id="movements-clear-filters">
+                                    <i data-lucide="x" class="btn-icon"></i>
+                                    <span>Limpiar</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- Movements List -->
+                <section class="movements-section">
+                    <div class="movements-card">
+                        <div class="movements-header">
+                            <h2 class="movements-title">Lista de movimientos</h2>
+                            <span class="movements-count">__PECUS_SLOT_2__</span>
+                        </div>
+
+                        __PECUS_SLOT_3__
+                    </div>
+                </section>
+
+                <!-- Create Movement Modal -->
+                <div class="modal fade" id="movement-create-modal" tabindex="-1" aria-labelledby="movement-create-modal-label">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="movement-create-modal-label">Nuevo movimiento</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                            </div>
+                            <form id="movement-create-form">
+                                <div class="modal-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label for="movement-description" class="form-label">Descripción</label>
+                                            <input type="text" class="form-control" id="movement-description" name="description" required maxlength="255">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="movement-type-create" class="form-label">Tipo</label>
+                                            <select class="form-select" id="movement-type-create" name="type" required>
+                                                <option value="">Seleccioná un tipo</option>
+                                                <option value="INCOME">Ingreso</option>
+                                                <option value="EXPENSE">Gasto</option>
+                                                <option value="INTERNAL_TRANSFER">Transferencia interna</option>
+                                                <option value="EXTERNAL_TRANSFER">Transferencia externa</option>
+                                                <option value="REFUND">Reintegro</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="movement-amount" class="form-label">Monto</label>
+                                            <input type="number" class="form-control" id="movement-amount" name="amount" min="0.01" step="0.01" required>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="movement-currency" class="form-label">Moneda</label>
+                                            <input type="text" class="form-control" id="movement-currency" name="currency" maxlength="3" placeholder="ARS" required value="ARS">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="movement-date" class="form-label">Fecha</label>
+                                            <input type="date" class="form-control" id="movement-date" name="operation_date" required>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="movement-source" class="form-label">Fuente</label>
+                                            <select class="form-select" id="movement-source" name="source_id" required>
+                                                <option value="">Seleccioná una fuente</option>
+                                                __PECUS_SLOT_4__
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4 d-none" id="movement-dest-source-group">
+                                            <label for="movement-dest-source" class="form-label">Fuente destino</label>
+                                            <select class="form-select" id="movement-dest-source" name="destination_source_id">
+                                                <option value="">Seleccioná una fuente</option>
+                                                __PECUS_SLOT_5__
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="movement-category" class="form-label">Categoría</label>
+                                            <select class="form-select" id="movement-category" name="category_id" required>
+                                                <option value="">Seleccioná una categoría</option>
+                                                __PECUS_SLOT_6__
+                                            </select>
+                                        </div>
+                                        <div class="col-12">
+                                            <label for="movement-notes" class="form-label">Notas (opcional)</label>
+                                            <textarea class="form-control" id="movement-notes" name="notes" rows="3"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-primary">Guardar movimiento</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Edit Movement Modal -->
+                <div class="modal fade" id="movement-edit-modal" tabindex="-1" aria-labelledby="movement-edit-modal-label">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="movement-edit-modal-label">Editar movimiento</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                            </div>
+                            <form id="movement-edit-form">
+                                <div class="modal-body">
+                                    <input type="hidden" id="movement-edit-id" name="id">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label for="movement-edit-description" class="form-label">Descripción</label>
+                                            <input type="text" class="form-control" id="movement-edit-description" name="description" required maxlength="255">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="movement-edit-type" class="form-label">Tipo</label>
+                                            <select class="form-select" id="movement-edit-type" name="type" required>
+                                                <option value="INCOME">Ingreso</option>
+                                                <option value="EXPENSE">Gasto</option>
+                                                <option value="INTERNAL_TRANSFER">Transferencia interna</option>
+                                                <option value="EXTERNAL_TRANSFER">Transferencia externa</option>
+                                                <option value="REFUND">Reintegro</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="movement-edit-amount" class="form-label">Monto</label>
+                                            <input type="number" class="form-control" id="movement-edit-amount" name="amount" min="0.01" step="0.01" required>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="movement-edit-currency" class="form-label">Moneda</label>
+                                            <input type="text" class="form-control" id="movement-edit-currency" name="currency" maxlength="3" placeholder="ARS" required value="ARS">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="movement-edit-date" class="form-label">Fecha</label>
+                                            <input type="date" class="form-control" id="movement-edit-date" name="operation_date" required>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="movement-edit-source" class="form-label">Fuente</label>
+                                            <select class="form-select" id="movement-edit-source" name="source_id" required>
+                                                <option value="">Seleccioná una fuente</option>
+                                                __PECUS_SLOT_7__
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4 d-none" id="movement-edit-dest-source-group">
+                                            <label for="movement-edit-dest-source" class="form-label">Fuente destino</label>
+                                            <select class="form-select" id="movement-edit-dest-source" name="destination_source_id">
+                                                <option value="">Seleccioná una fuente</option>
+                                                __PECUS_SLOT_8__
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="movement-edit-category" class="form-label">Categoría</label>
+                                            <select class="form-select" id="movement-edit-category" name="category_id" required>
+                                                <option value="">Seleccioná una categoría</option>
+                                                __PECUS_SLOT_9__
+                                            </select>
+                                        </div>
+                                        <div class="col-12">
+                                            <label for="movement-edit-notes" class="form-label">Notas (opcional)</label>
+                                            <textarea class="form-control" id="movement-edit-notes" name="notes" rows="3"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Delete Movement Confirmation Modal -->
+                <div class="modal fade" id="movement-delete-modal" tabindex="-1" aria-labelledby="movement-delete-modal-label">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="movement-delete-modal-label">Eliminar movimiento</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p>¿Estás seguro de que querés eliminar este movimiento? Esta acción no se puede deshacer.</p>
+                                <p class="text-muted" id="movement-delete-preview"></p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="button" class="btn btn-error" id="movement-delete-confirm-btn">Eliminar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
 </body>
 </html>

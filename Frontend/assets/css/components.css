@@ -5956,3 +5956,37 @@ body.sidebar-expanded #main-content-placeholder {
         gap: var(--spacing-lg);
     }
 }
+
+.donut-legend-color {
+    background-color: var(--template-color, transparent);
+}
+
+.category-color-badge {
+    background-color: var(--template-color, var(--color-primary-light));
+    color: var(--color-text-on-primary);
+}
+
+.movements-actions-column {
+    width: 110px;
+}
+
+.receipts-no-files--selected {
+    text-align: left;
+}
+
+.asistente-avatar--placeholder {
+    visibility: hidden;
+}
+
+.onboarding-category-icon {
+    color: var(--template-color, var(--color-text-primary));
+}
+
+.metas-progress-fill,
+.presupuesto-progress-fill {
+    width: var(--progress-width, 0%);
+}
+
+.sidebar-logo-icon {
+    background-image: url("../images/pecus-mark.svg");
+}

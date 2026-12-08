@@ -20,5 +20,207 @@
     <script src="../assets/js/components.js"></script>
     <script src="../assets/js/api.js"></script>
     <script src="../assets/js/app.js"></script>
+
+
+    <!-- Screen templates are inert until app.js renders them. -->
+    <template id="pecus-template-goals-001"><div class="alert alert-danger mb-4">No se pudieron cargar las metas: __PECUS_SLOT_0__</div></template>
+    <template id="pecus-template-goals-002">
+                            <div class="metas-card">
+                                <div class="metas-card-header">
+                                    <h2 class="metas-goal-name">__PECUS_SLOT_0__</h2>
+                                    <div class="metas-goal-actions">
+                                        <button type="button" class="metas-btn-edit" data-goal-edit="__PECUS_SLOT_1__" title="Editar">
+                                            <i data-lucide="edit-2"></i><span>Editar</span>
+                                        </button>
+                                        <button type="button" class="metas-btn-delete" data-goal-delete="__PECUS_SLOT_2__" title="Eliminar meta" aria-label="Eliminar meta">
+                                            <i data-lucide="trash-2"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="metas-status-badge">
+                                    <span class="metas-status-text">ARS - __PECUS_SLOT_3__</span>
+                                </div>
+                                <div class="metas-progress-section">
+                                    <div class="metas-current-amount">$__PECUS_SLOT_4__</div>
+                                    <div class="metas-target-text">de $__PECUS_SLOT_5__</div>
+                                    <div class="metas-progress-percentage">__PECUS_SLOT_6__%</div>
+                                    <div class="metas-progress-bar">
+                                        <div class="metas-progress-fill" data-progress="__PECUS_SLOT_7__"></div>
+                                    </div>
+                                    <div class="metas-progress-detail">$__PECUS_SLOT_8__ / $__PECUS_SLOT_9__</div>
+                                </div>
+                            </div>
+                        </template>
+    <template id="pecus-template-goals-003">
+                        <div class="metas-empty-state">
+                            <div class="metas-empty-icon">
+                                <i data-lucide="target"></i>
+                            </div>
+                            <p class="metas-empty-title">No hay metas creadas aún.</p>
+                            <p class="metas-empty-subtitle">¡Creá tu primera meta de ahorro!</p>
+                            <button type="button" class="metas-btn-nueva" data-bs-toggle="modal" data-bs-target="#goal-create-modal">
+                                <i class="me-2" data-lucide="plus"></i> Nueva meta
+                            </button>
+                        </div>
+                    </template>
+    <template id="pecus-template-goals-004">
+            <div class="metas-page">
+                <!-- Breadcrumb -->
+                <div class="metas-breadcrumb">
+                    <span>PECUS</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-current">Metas</span>
+                </div>
+
+                <!-- Page Header -->
+                <div class="metas-header">
+                    <h1 class="metas-title">Metas</h1>
+                    <p class="metas-subtitle">Cada paso te acerca a lo que querés.</p>
+                </div>
+
+                <!-- Action Button -->
+                <div class="metas-actions">
+                    <button type="button" class="btn btn-primary-outline metas-btn-nueva" data-bs-toggle="modal" data-bs-target="#goal-create-modal">
+                        <i class="me-2" data-lucide="plus"></i> Nueva meta
+                    </button>
+                </div>
+
+                __PECUS_SLOT_0__
+
+                <!-- Área de trabajo -->
+                <div class="metas-workspace">
+                    __PECUS_SLOT_1__
+
+                    <div class="metas-date-card">
+                        <div class="metas-date-icon">
+                            <i data-lucide="calendar"></i>
+                        </div>
+                        <div class="metas-date-content">
+                            <span class="metas-date-label">Fecha objetivo</span>
+                            <span class="metas-date-value">14/01/2027</span>
+                        </div>
+                        <div class="metas-date-dots">
+                            <div class="metas-dot"></div><div class="metas-dot"></div><div class="metas-dot"></div>
+                            <div class="metas-dot"></div><div class="metas-dot"></div><div class="metas-dot"></div>
+                            <div class="metas-dot"></div><div class="metas-dot"></div><div class="metas-dot"></div>
+                            <div class="metas-dot"></div><div class="metas-dot"></div><div class="metas-dot"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Create Goal Modal -->
+                <div class="modal fade" id="goal-create-modal" tabindex="-1" aria-labelledby="goal-create-modal-label">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="goal-create-modal-label">Nueva meta</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                            </div>
+                            <form id="goal-create-form">
+                                <div class="modal-body">
+                                    <div class="row g-3">
+                                        <div class="col-12">
+                                            <label for="goal-name" class="form-label">Nombre</label>
+                                            <input type="text" class="form-control" id="goal-name" name="name" required maxlength="255" placeholder="Ej: Viaje a Europa">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="goal-target-amount" class="form-label">Monto objetivo</label>
+                                            <input type="number" class="form-control" id="goal-target-amount" name="target_amount" min="0.01" step="0.01" required>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="goal-currency" class="form-label">Moneda</label>
+                                            <input type="text" class="form-control" id="goal-currency" name="currency" maxlength="3" placeholder="ARS" required value="ARS">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="goal-target-date" class="form-label">Fecha objetivo</label>
+                                            <input type="date" class="form-control" id="goal-target-date" name="target_date" required>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="goal-current-amount" class="form-label">Monto actual (opcional)</label>
+                                            <input type="number" class="form-control" id="goal-current-amount" name="current_amount" min="0" step="0.01" value="0">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-primary">Guardar meta</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Edit Goal Modal -->
+                <div class="modal fade" id="goal-edit-modal" tabindex="-1" aria-labelledby="goal-edit-modal-label">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="goal-edit-modal-label">Editar meta</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                            </div>
+                            <form id="goal-edit-form">
+                                <div class="modal-body">
+                                    <input type="hidden" id="goal-edit-id" name="id">
+                                    <div class="row g-3">
+                                        <div class="col-12">
+                                            <label for="goal-edit-name" class="form-label">Nombre</label>
+                                            <input type="text" class="form-control" id="goal-edit-name" name="name" required maxlength="255">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="goal-edit-target-amount" class="form-label">Monto objetivo</label>
+                                            <input type="number" class="form-control" id="goal-edit-target-amount" name="target_amount" min="0.01" step="0.01" required>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="goal-edit-currency" class="form-label">Moneda</label>
+                                            <input type="text" class="form-control" id="goal-edit-currency" name="currency" maxlength="3" placeholder="ARS" required value="ARS">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="goal-edit-target-date" class="form-label">Fecha objetivo</label>
+                                            <input type="date" class="form-control" id="goal-edit-target-date" name="target_date" required>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="goal-edit-current-amount" class="form-label">Monto actual</label>
+                                            <input type="number" class="form-control" id="goal-edit-current-amount" name="current_amount" min="0" step="0.01">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="goal-edit-status" class="form-label">Estado</label>
+                                            <select class="form-select" id="goal-edit-status" name="status">
+                                                <option value="ACTIVE">Activa</option>
+                                                <option value="COMPLETED">Completada</option>
+                                                <option value="ARCHIVED">Archivada</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Delete Goal Confirmation Modal -->
+                <div class="modal fade" id="goal-delete-modal" tabindex="-1" aria-labelledby="goal-delete-modal-label">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="goal-delete-modal-label">Eliminar meta</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p>¿Estás seguro de que querés eliminar esta meta? Esta acción no se puede deshacer.</p>
+                                <p class="text-muted" id="goal-delete-preview"></p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="button" class="btn btn-error" id="goal-delete-confirm-btn">Eliminar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
 </body>
 </html>

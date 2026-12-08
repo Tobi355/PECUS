@@ -21,5 +21,241 @@
     <script src="../assets/js/components.js"></script>
     <script src="../assets/js/api.js"></script>
     <script src="../assets/js/app.js"></script>
+
+
+    <!-- Screen templates are inert until app.js renders them. -->
+    <template id="pecus-template-dashboard-001">
+                <div class="card mb-4" id="dashboard-custom-period-form">
+                    <div class="card-body">
+                        <form class="row g-3">
+                            <div class="col-md-5">
+                                <label for="dashboard-start-date" class="form-label">Desde</label>
+                                <input type="date" class="form-control" id="dashboard-start-date" value="__PECUS_SLOT_0__">
+                            </div>
+                            <div class="col-md-5">
+                                <label for="dashboard-end-date" class="form-label">Hasta</label>
+                                <input type="date" class="form-control" id="dashboard-end-date" value="__PECUS_SLOT_1__">
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary w-100">Aplicar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                </template>
+    <template id="pecus-template-dashboard-002"><div class="alert alert-danger" role="alert">No se pudo cargar el resumen: __PECUS_SLOT_0__</div></template>
+    <template id="pecus-template-dashboard-003"><tr><td colspan="5" class="text-center py-4 text-danger">No se pudieron cargar los movimientos recientes.</td></tr></template>
+    <template id="pecus-template-dashboard-004">
+        <tr>
+            <td>__PECUS_SLOT_0__</td>
+            <td>__PECUS_SLOT_1__</td>
+            <td>__PECUS_SLOT_2__</td>
+            <td>
+                <span class="badge category-color-badge" data-template-color="__PECUS_SLOT_3__">__PECUS_SLOT_4__</span>
+            </td>
+            <td class="text-end __PECUS_SLOT_5__">
+                __PECUS_SLOT_6__$__PECUS_SLOT_7__
+            </td>
+        </tr>
+    </template>
+    <template id="pecus-template-dashboard-005"><tr><td colspan="5" class="text-center py-4">No hay movimientos para mostrar.</td></tr></template>
+    <template id="pecus-template-dashboard-006">
+                                    <canvas id="category-donut-canvas" width="200" height="200"></canvas>
+                                    <div class="donut-center">
+                                        <div class="donut-center-value">__PECUS_SLOT_0__</div>
+                                        <div class="donut-center-label">del total</div>
+                                    </div>
+                                </template>
+    <template id="pecus-template-dashboard-007"><p class="text-muted text-center mb-0 py-4">No hay datos de gastos para este período.</p></template>
+    <template id="pecus-template-dashboard-008">
+                                    <div class="donut-legend-item d-flex align-items-center gap-2 mb-2">
+                                        <span class="donut-legend-color" data-template-color="__PECUS_SLOT_0__"></span>
+                                        <span class="donut-legend-name flex-grow-1">__PECUS_SLOT_1__</span>
+                                        <span class="donut-legend-amount">$__PECUS_SLOT_2__</span>
+                                        <span class="donut-legend-pct text-muted">__PECUS_SLOT_3__%</span>
+                                    </div>
+                                </template>
+    <template id="pecus-template-dashboard-009">
+                                <div class="source-balance-item d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i data-lucide="__PECUS_SLOT_0__" class="text-muted"></i>
+                                        <span>__PECUS_SLOT_1__</span>
+                                    </div>
+                                    <div class="text-end __PECUS_SLOT_2__ fw-medium">
+                                        $__PECUS_SLOT_3__
+                                    </div>
+                                </div>
+                            </template>
+    <template id="pecus-template-dashboard-010"><p class="text-muted mb-0">No hay fuentes configuradas.</p></template>
+    <template id="pecus-template-dashboard-011">
+            <div class="container">
+                <!-- Page Header with Breadcrumb -->
+                <div class="page-header-block">
+                    <nav class="breadcrumb" aria-label="Navegación">
+                        <span class="breadcrumb-item">PECUS</span>
+                        <span class="breadcrumb-separator">/</span>
+                        <span class="breadcrumb-item breadcrumb-current">Dashboard</span>
+                    </nav>
+                    <hr class="page-separator">
+                    <h1 class="page-title">Dashboard</h1>
+                    <p class="page-subtitle">Tu dinero, reunido. Tu panorama, claro.</p>
+                </div>
+
+                <!-- Period Selector -->
+                <div class="period-selector" role="group" aria-label="Selector de período">
+                    <button class="period-btn __PECUS_SLOT_0__" data-period="month" type="button">Mes</button>
+                    <button class="period-btn __PECUS_SLOT_1__" data-period="week" type="button">Semana</button>
+                    <button class="period-btn __PECUS_SLOT_2__" data-period="year" type="button">Año</button>
+                    <button class="period-btn __PECUS_SLOT_3__" data-period="custom" type="button">Personalizado</button>
+                </div>
+
+                __PECUS_SLOT_4__
+
+                __PECUS_SLOT_5__
+
+                <!-- Stat Cards Grid -->
+                <div class="dashboard-stats-grid">
+                    <!-- Dinero disponible - Dark green card -->
+                    <div class="stat-card stat-card-primary">
+                        <div class="stat-card-header">
+                            <h6 class="stat-card-title">Dinero disponible</h6>
+                            <div class="stat-card-icon">
+                                <i data-lucide="wallet"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value">$__PECUS_SLOT_6__</div>
+                    </div>
+
+                    <!-- Ingresos - White card -->
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <h6 class="stat-card-title">Ingresos</h6>
+                            <div class="stat-card-icon">
+                                <i data-lucide="trending-up"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value text-success">+$__PECUS_SLOT_7__</div>
+                    </div>
+
+                    <!-- Gastos - White card -->
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <h6 class="stat-card-title">Gastos</h6>
+                            <div class="stat-card-icon">
+                                <i data-lucide="trending-down"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value text-error">-$__PECUS_SLOT_8__</div>
+                    </div>
+
+                    <!-- Balance - White card -->
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <h6 class="stat-card-title">Balance</h6>
+                            <div class="stat-card-icon">
+                                <i data-lucide="scale"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value __PECUS_SLOT_9__">$__PECUS_SLOT_10__</div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions-grid">
+                    <a href="movements.html" class="quick-action-btn quick-action-btn-primary">
+                        <i data-lucide="plus"></i> Nuevo movimiento
+                    </a>
+                    <a href="receipts.html" class="quick-action-btn quick-action-btn-outline">
+                        <i data-lucide="upload"></i> Cargar comprobante
+                    </a>
+                    <a href="sources.html" class="quick-action-btn quick-action-btn-outline">
+                        <i data-lucide="building-2"></i> Nueva fuente
+                    </a>
+                    <a href="receipts.html" class="quick-action-btn quick-action-btn-outline">
+                        <i data-lucide="list-checks"></i> Revisar pendientes
+                    </a>
+                </div>
+
+                <!-- Main Content Grid -->
+                <div class="dashboard-main-grid">
+                    <!-- Recent Movements -->
+                    <div class="dashboard-card dashboard-card-large">
+                        <div class="dashboard-card-header">
+                            <h5 class="dashboard-card-title">Movimientos recientes</h5>
+                            <a href="movements.html" class="btn btn-ghost btn-sm">Ver todos</a>
+                        </div>
+                        <div class="dashboard-card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Fecha</th>
+                                            <th>Descripción</th>
+                                            <th>Fuente</th>
+                                            <th>Categoría</th>
+                                            <th class="text-end">Monto</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!--__PECUS_SLOT_11__-->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gastos por categoría with Donut Chart -->
+                    <div class="dashboard-card">
+                        <div class="dashboard-card-header">
+                            <h5 class="dashboard-card-title">Gastos por categoría</h5>
+                        </div>
+                        <div class="dashboard-card-body">
+                            <div class="donut-chart-container" id="category-donut-chart">
+                                __PECUS_SLOT_12__
+                            </div>
+                            <div class="donut-legend mt-3">
+                                __PECUS_SLOT_13__
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Row: Saldos por fuente + Resumen del período -->
+                <div class="dashboard-bottom-grid">
+                    <!-- Saldos por fuente -->
+                    <div class="dashboard-card">
+                        <div class="dashboard-card-header">
+                            <h5 class="dashboard-card-title">Saldos por fuente</h5>
+                        </div>
+                        <div class="dashboard-card-body">
+                            __PECUS_SLOT_14__
+                        </div>
+                    </div>
+
+                    <!-- Resumen del período - Beige card -->
+                    <div class="dashboard-card dashboard-card-beige">
+                        <div class="dashboard-card-header">
+                            <h5 class="dashboard-card-title">Resumen del período</h5>
+                        </div>
+                        <div class="dashboard-card-body">
+                            <div class="row text-center g-0">
+                                <div class="col-4 border-end">
+                                    <div class="text-success fw-bold fs-5">+$__PECUS_SLOT_15__</div>
+                                    <small class="text-muted d-block">Ingresos</small>
+                                </div>
+                                <div class="col-4 border-end">
+                                    <div class="text-error fw-bold fs-5">-$__PECUS_SLOT_16__</div>
+                                    <small class="text-muted d-block">Gastos</small>
+                                </div>
+                                <div class="col-4">
+                                    <div class="__PECUS_SLOT_17__ fw-bold fs-5">$__PECUS_SLOT_18__</div>
+                                    <small class="text-muted d-block">Balance</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
 </body>
 </html>

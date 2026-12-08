@@ -20,5 +20,214 @@
     <script src="../assets/js/components.js"></script>
     <script src="../assets/js/api.js"></script>
     <script src="../assets/js/app.js"></script>
+
+
+    <!-- Screen templates are inert until app.js renders them. -->
+    <template id="pecus-template-sources-001"><div class="sources-empty-state">No se pudieron cargar las fuentes: __PECUS_SLOT_0__</div></template>
+    <template id="pecus-template-sources-002">
+                                    <div class="sources-source-card __PECUS_SLOT_0__">
+                                        <div class="sources-source-top">
+                                            <div class="sources-source-icon">
+                                                <i data-lucide="__PECUS_SLOT_1__"></i>
+                                            </div>
+                                            <div class="sources-source-details">
+                                                <h3 class="sources-source-name">__PECUS_SLOT_2__</h3>
+                                                <span class="sources-source-type">__PECUS_SLOT_3__</span>
+                                            </div>
+                                        </div>
+                                        <div class="sources-source-bottom">
+                                            <div class="sources-source-balance">$__PECUS_SLOT_4____PECUS_SLOT_5__</div>
+                                            <div class="sources-source-actions">
+                                                <button type="button" class="sources-source-btn sources-source-btn--edit" data-source-edit="__PECUS_SLOT_6__" title="Editar">
+                                                    <span data-lucide="edit-2" class="sources-btn-icon"></span>
+                                                    <span>Editar</span>
+                                                </button>
+                                                <button type="button" class="sources-source-btn sources-source-btn--delete" data-source-delete="__PECUS_SLOT_7__" title="Eliminar" aria-label="Eliminar fuente">
+                                                    <span data-lucide="trash-2" class="sources-btn-icon"></span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+    <template id="pecus-template-sources-003"><div class="sources-empty-state">No hay fuentes cargadas.</div></template>
+    <template id="pecus-template-sources-004">
+            <div class="container sources-page">
+                <!-- Breadcrumb -->
+                <nav class="sources-breadcrumb" aria-label="breadcrumb">
+                    <span class="breadcrumb-item">PECUS</span>
+                    <span class="breadcrumb-separator">/</span>
+                    <span class="breadcrumb-item breadcrumb-current">Fuentes</span>
+                </nav>
+
+                <!-- Page Header -->
+                <header class="sources-header">
+                    <div class="sources-header-info">
+                        <h1 class="sources-title">Fuentes</h1>
+                        <p class="sources-subtitle">Tu dinero, en cada uno de sus lugares.</p>
+                    </div>
+                    <button type="button" class="sources-new-btn" id="sources-new-btn" data-bs-toggle="modal" data-bs-target="#source-create-modal">
+                        <span data-lucide="plus" class="sources-btn-icon"></span>
+                        <span>Nueva fuente</span>
+                    </button>
+                </header>
+
+                <div class="sources-grid">
+                    <!-- Left Panel: Mis fuentes -->
+                    <section class="sources-list-card">
+                        <h2 class="sources-section-title">Mis fuentes</h2>
+                        <div class="sources-source-list">
+                            __PECUS_SLOT_0__
+                        </div>
+                    </section>
+
+                    <!-- Right Panel: Agregar fuente -->
+                    <section class="sources-form-card">
+                        <h2 class="sources-section-title">Agregar fuente</h2>
+                        <form id="source-create-form" class="sources-create-form">
+                            <div class="sources-form-group">
+                                <label class="sources-form-label">Nombre</label>
+                                <input type="text" id="source-name" name="name" class="sources-form-control" required maxlength="255">
+                            </div>
+                            <div class="sources-form-group">
+                                <label class="sources-form-label">Tipo</label>
+                                <div class="sources-input-wrapper">
+                                    <select id="source-type" name="type" class="sources-form-select" required>
+                                        <option value="">Seleccioná un tipo</option>
+                                        <option value="BANK">Banco</option>
+                                        <option value="CREDIT_CARD">Tarjeta de crédito</option>
+                                        <option value="WALLET">Billetera virtual</option>
+                                        <option value="CASH">Efectivo</option>
+                                        <option value="OTHER">Otro</option>
+                                    </select>
+                                    <span data-lucide="chevron-down" class="sources-select-icon"></span>
+                                </div>
+                            </div>
+                            <div class="sources-form-group">
+                                <label class="sources-form-label">Moneda</label>
+                                <div class="sources-input-wrapper">
+                                    <input type="text" id="source-currency" name="currency" class="sources-form-control" maxlength="3" placeholder="ARS" value="ARS" required>
+                                    <span data-lucide="chevron-down" class="sources-select-icon"></span>
+                                </div>
+                            </div>
+                            <div class="sources-form-group">
+                                <label class="sources-form-label">Saldo inicial</label>
+                                <input type="number" id="source-initial-balance" name="initial_balance" class="sources-form-control" min="0" step="0.01" required>
+                            </div>
+                            <button type="submit" class="sources-save-btn" id="source-save-btn">Guardar fuente</button>
+                        </form>
+                    </section>
+                </div>
+
+                <!-- Edit Source Modal -->
+                <div class="modal fade" id="source-edit-modal" tabindex="-1" aria-labelledby="source-edit-modal-label">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="source-edit-modal-label">Editar fuente</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                            </div>
+                            <form id="source-edit-modal-form">
+                                <div class="modal-body">
+                                    <input type="hidden" id="modal-source-edit-id" name="id">
+                                    <div class="row g-3">
+                                        <div class="col-12">
+                                            <label for="modal-source-edit-name" class="form-label">Nombre</label>
+                                            <input type="text" class="form-control" id="modal-source-edit-name" name="name" required maxlength="255">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="modal-source-edit-type" class="form-label">Tipo</label>
+                                            <select class="form-select" id="modal-source-edit-type" name="type" required>
+                                                <option value="BANK">Banco</option>
+                                                <option value="CREDIT_CARD">Tarjeta de crédito</option>
+                                                <option value="WALLET">Billetera virtual</option>
+                                                <option value="CASH">Efectivo</option>
+                                                <option value="OTHER">Otro</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="modal-source-edit-currency" class="form-label">Moneda</label>
+                                            <input type="text" class="form-control" id="modal-source-edit-currency" name="currency" maxlength="3" placeholder="ARS" required value="ARS">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="modal-source-edit-initial-balance" class="form-label">Saldo inicial</label>
+                                            <input type="number" class="form-control" id="modal-source-edit-initial-balance" name="initial_balance" min="0" step="0.01" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Delete Source Confirmation Modal -->
+                <div class="modal fade" id="source-delete-modal" tabindex="-1" aria-labelledby="source-delete-modal-label">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="source-delete-modal-label">Eliminar fuente</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p>¿Estás seguro de que querés eliminar esta fuente? Esta acción no se puede deshacer.</p>
+                                <p class="text-muted" id="source-delete-preview"></p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline" data-bs-dismiss="modal">Cancelar</button>
+                                <button type="button" class="btn btn-error" id="source-delete-confirm-btn">Eliminar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Create Source Modal -->
+                <div class="modal fade" id="source-create-modal" tabindex="-1" aria-labelledby="source-create-modal-label">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="source-create-modal-label">Nueva fuente</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                            </div>
+                            <form id="source-create-modal-form">
+                                <div class="modal-body">
+                                    <div class="row g-3">
+                                        <div class="col-12">
+                                            <label for="modal-source-name" class="form-label">Nombre</label>
+                                            <input type="text" class="form-control" id="modal-source-name" name="name" required maxlength="255">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="modal-source-type" class="form-label">Tipo</label>
+                                            <select class="form-select" id="modal-source-type" name="type" required>
+                                                <option value="">Seleccioná un tipo</option>
+                                                <option value="BANK">Banco</option>
+                                                <option value="CREDIT_CARD">Tarjeta de crédito</option>
+                                                <option value="WALLET">Billetera virtual</option>
+                                                <option value="CASH">Efectivo</option>
+                                                <option value="OTHER">Otro</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="modal-source-currency" class="form-label">Moneda</label>
+                                            <input type="text" class="form-control" id="modal-source-currency" name="currency" maxlength="3" placeholder="ARS" required value="ARS">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="modal-source-initial-balance" class="form-label">Saldo inicial</label>
+                                            <input type="number" class="form-control" id="modal-source-initial-balance" name="initial_balance" min="0" step="0.01" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-primary">Guardar fuente</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
 </body>
 </html>
