@@ -87,22 +87,24 @@
 
                 <!-- Page Header -->
                 <div class="presupuestos-header">
-                    <h1 class="presupuestos-title">Presupuestos</h1>
-                    <p class="presupuestos-subtitle">Definí tus límites. Ganá claridad para decidir.</p>
-                </div>
-
-                <!-- Action Button -->
-                <div class="presupuestos-actions">
-                    <button type="button" class="btn btn-primary-outline presupuestos-btn-nuevo" data-bs-toggle="modal" data-bs-target="#budget-create-modal">
-                        <i class="me-2" data-lucide="plus"></i> Nuevo presupuesto
-                    </button>
+                    <div>
+                        <h1 class="presupuestos-title">Presupuestos</h1>
+                        <p class="presupuestos-subtitle">Definí tus límites. Ganá claridad para decidir.</p>
+                    </div>
+                    <div class="presupuestos-actions">
+                        <button type="button" class="btn btn-primary-outline presupuestos-btn-nuevo" data-bs-toggle="modal" data-bs-target="#budget-create-modal">
+                            <i class="me-2" data-lucide="plus"></i> Nuevo presupuesto
+                        </button>
+                    </div>
                 </div>
 
                 __PECUS_SLOT_0__
 
                 <!-- Área de trabajo -->
                 <div class="presupuestos-workspace">
-                    __PECUS_SLOT_1__
+                    <div class="presupuestos-budget-list">
+                        __PECUS_SLOT_1__
+                    </div>
 
                     <div class="presupuesto-disponible-card">
                         <div class="presupuesto-disponible-label">Disponible</div>

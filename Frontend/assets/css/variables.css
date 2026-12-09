@@ -106,7 +106,7 @@
 
     /* ===== SIDEBAR ===== */
     --sidebar-width: 232px;
-    --sidebar-width-collapsed: 80px;
+    --sidebar-width-collapsed: 232px;
     --sidebar-bg: var(--color-sidebar-bg);
     --sidebar-border: none;
     --sidebar-icon-size: 20px;
