@@ -1,138 +1,114 @@
-# PECUS - Guía rápida para ejecutar el proyecto
+# PECUS - Gestión de Finanzas Personales
 
-## 1) Requisitos
+PECUS es una aplicación web para el control de finanzas personales que permite registrar ingresos y egresos, organizar cuentas y categorías, subir comprobantes, definir metas de ahorro y presupuestos, y visualizar un resumen financiero en un panel de control.
+
+## Qué problema resuelve
+
+Ayuda a usuarios a tener visibilidad de su flujo de dinero: de dónde provienen los ingresos, en qué se gasta, cuánto se ahorra y hacia qué metas se avanza. Cada usuario gestiona su propia información de forma independiente, con autenticación por token y datos aislados por cuenta.
+
+## Funcionalidades implementadas
+
+- **Autenticación**: registro, inicio de sesión y consulta del perfil autenticado (Laravel Sanctum).
+- **Fuentes (cuentas)**: crear, editar, consultar y eliminar cuentas, tarjetas o billeteras con saldo y moneda.
+- **Categorías**: crear, editar, consultar y eliminar categorías de tipo gasto o ingreso.
+- **Movimientos**: registrar, editar, consultar y eliminar movimientos de gasto, ingreso y reembolso.
+- **Comprobantes**: subir imágenes o PDF, revisar datos manualmente (monto, fecha, comerciante, tipo, moneda, fuente y categoría) y confirmar para generar el movimiento asociado. No hay extracción automática de datos del archivo.
+- **Dashboard**: balance general, ingresos y egresos del período, distribución por categoría, movimientos recientes, estado de metas y presupuestos, y conteo de notificaciones no leídas.
+- **Metas de ahorro**: crear, editar, consultar y eliminar metas. Se auto-completan cuando el monto acumulado alcanza el objetivo.
+- **Presupuestos**: crear, editar, consultar y eliminar presupuestos con seguimiento de consumo.
+- **Notificaciones**: listar, consultar conteo de no leídas, marcar como leídas individualmente o todas, y eliminar.
+- **Preferencias de usuario**: configuración de ajustes personales almacenados como JSON.
+- **Onboarding**: flujo de configuración inicial tras el registro (fuente, categorías y preferencias) antes de acceder al dashboard.
+
+## Funcionalidades parcialmente implementadas o pendientes
+
+- **Comprobantes**: la subida y revisión manual funcionan, pero no existe extracción automática de datos desde el archivo subido; todos los campos se completan a mano.
+- **Asistente**: existe una vista de asistente en el frontend con alcance limitado a las funcionalidades ya listadas.
+
+No se crean usuarios, contraseñas ni registros de demostración al inicializar la base de datos.
+
+## Tecnologías utilizadas
+<!-- | Capa | Tecnología | Responsabilidad | -->
+| Backend | Laravel 12 (PHP 8.2+) | API REST, autenticación, lógica de negocio, base de datos |
+| Autenticación | Laravel Sanctum | Tokens de acceso stateless para el frontend |
+| Base de datos | SQLite (por defecto) | Almacenamiento local de datos; configurable a MySQL/PostgreSQL |
+| ORM | Eloquent | Modelos y relaciones de datos |
+| Frontend | JavaScript ES6 (vanilla) | Interfaz de usuario, consumo de la API mediante Fetch API |
+| Estilos | Bootstrap 5 + CSS personalizado | Diseño y componentes visuales |
+| Gráficos | Chart.js | Visualización de datos en el dashboard |
+| Iconos | Lucide | Iconografía de la interfaz |
+| Servidor frontend | Python (`http.server`) | Servidor de archivos estáticos sin paso de compilación |
+
+## Requisitos previos
 
 - PHP 8.2+
 - Composer
-- Node.js 18+
-- MariaDB/MySQL
+- Python 3 (para servir el frontend)
 - Git
+- SQLite está incluido por defecto en el archivo `.env.example`; no se requieren credenciales de base de datos para empezar.
 
-## 2) Clonar y preparar el proyecto
+## Instalación del backend
 
-```bash
-git clone <url-del-repo>
-cd Pecus
-```
-
-## 3) Backend (Laravel)
+Desde la carpeta `Backend`:
 
 ```bash
 cd Backend
 composer install
 cp .env.example .env
 php artisan key:generate
-```
-
-Configura la base de datos en `Backend/.env`:
-
-```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=pecus
-DB_USERNAME=root
-DB_PASSWORD=
-```
-
-Luego crea la base de datos y corre las migraciones:
-
-```bash
 php artisan migrate
 ```
 
-Importante: la base de datos queda limpia por defecto. No se crean usuarios ni registros de demo al inicializarla, para que puedas exportarla sin datos de prueba.
+El archivo `.env.example` ya configura SQLite como conexión predeterminada:
 
-Inicia el backend:
-
-```bash
-php artisan serve --port=8001
+```env
+DB_CONNECTION=sqlite
+DB_DATABASE=database/database.sqlite
 ```
 
-La API quedará disponible en:
+No es necesario crear una base de datos externa ni definir usuario y contraseña. SQLite utiliza el archivo `database/database.sqlite` incluido en el proyecto.
 
-- http://localhost:8001/api
-
-Registrate desde la pantalla de registro. Cada cuenta nueva recibe categorías iniciales y pasa por un onboarding para configurar una fuente, elegir categorías y guardar preferencias antes de llegar al Dashboard. No se crean cuentas ni movimientos de demostración.
-
-## 4) Frontend
-
-Abre una nueva terminal y ejecuta:
+Iniciar el backend:
 
 ```bash
+php artisan serve
+```
+
+## Instalación del frontend
+
+El frontend no requiere instalación de dependencias ni paso de compilación. Desde la carpeta `Frontend`:
+
+```bash
+cd Frontend
 python -m http.server 8080
 ```
 
-Luego abre en el navegador:
+Abrir en el navegador:
 
 - http://localhost:8080
 
-## 5) Flujo inicial
+## Ejecutar frontend y backend simultáneamente
 
-1. Registrate y completa el onboarding: crea una fuente, conserva las categorías que vas a usar y guarda tus preferencias.
-2. Al finalizar, PECUS te lleva al Dashboard.
-3. Ve a Comprobantes y sube una imagen o PDF.
-4. PECUS guardará el archivo, sin extraer datos automáticamente.
-5. Completa manualmente los datos y selecciona una fuente y categoría.
-6. Confirma para crear el movimiento.
-7. Verifica el movimiento generado en Movimientos.
-8. Vuelve al Dashboard y valida que cambió el balance.
-9. Recarga la página para comprobar persistencia.
+Se necesitan dos terminales abiertas:
 
-## 6) Verificación de funcionamiento
+1. Terminal A (backend):
+   ```bash
+   cd Pecus/Backend
+   php artisan serve
+   ```
+2. Terminal B (frontend):
+   ```bash
+   cd Pecus/Frontend
+   python -m http.server 8080
+   ```
 
-### Backend
+Luego acceder a http://localhost:8080. El frontend consume la API a través de `FETCH_BASE_URL` definida en `api.js`.
 
-```bash
-cd Backend
-php artisan test
-```
+## Flujo inicial de uso
 
-### Frontend
-
-- Abrir http://localhost:8080/pages/login.html
-- Inicio de sesión exitoso
-- Redirección a Dashboard
-- Carga de datos reales desde Laravel
-- Upload de comprobante real
-- Confirmación del comprobante
-- Movimiento creado y visible en Movimientos
-
-## 7) Solución de errores comunes
-
-### CORS
-
-Si el navegador muestra error CORS:
-
-- asegurate de que el backend esté corriendo en puerto 8001
-- asegurate de que el frontend esté en 8080
-- revisa que la API esté respondiendo con `Access-Control-Allow-Origin` permitido para `http://localhost:8080`
-
-### Login falla
-
-- verifica que la cuenta se haya registrado correctamente
-- revisa que el backend esté levantado
-- prueba con:
-
-```bash
-curl -X POST http://localhost:8001/api/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"tu@email.com","password":"tu-contraseña"}'
-```
-
-### No se abre el frontend
-
-- usa `python -m http.server 8080` desde la carpeta `Frontend`
-- no abras los HTML directamente desde el sistema de archivos si estás usando fetch a la API
-
-## 8) Estado esperado
-
-El estado esperado de las funcionalidades conectadas es:
-
-- el backend responde en localhost:8001
-- el frontend se abre en localhost:8080
-- el login funciona
-- aparecen datos reales del Dashboard
-- un comprobante real puede guardarse y completarse manualmente antes de confirmarlo
-- se crea el movimiento asociado
-- metas, presupuestos, análisis y notificaciones siguen pendientes de endpoints funcionales
+1. Registrarse desde la pantalla de registro.
+2. Completar el onboarding: crear una fuente, seleccionar categorías y guardar preferencias.
+3. Al finalizar, se accede al Dashboard.
+4. En Comprobantes, subir una imagen o PDF y completar los datos manualmente.
+5. Confirmar el comprobante para crear el movimiento asociado.
+6. Verificar el movimiento en Movimientos y el balance actualizado en el Dashboard.
