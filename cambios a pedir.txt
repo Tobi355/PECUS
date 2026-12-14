@@ -1,2 +1,0 @@
-login.html:
-fondo muy plano, usar algun trama o algo relacionado con el manual de marca
