@@ -1,4 +1,4 @@
-const PECUS_API_BASE_URL = window.PECUS_API_BASE_URL || 'http://localhost:8001/api';
+const PECUS_API_BASE_URL = window.PECUS_API_BASE_URL || 'http://localhost:8000/api';
 
 class PecusApiClient {
     constructor(baseUrl) {
@@ -122,6 +122,7 @@ class PecusApiClient {
             await this.request('/logout', { method: 'POST' });
         } finally {
             this.clearToken();
+            window.location.href = 'login.html';
         }
     }
 

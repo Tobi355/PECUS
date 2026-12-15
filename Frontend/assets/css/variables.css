@@ -106,7 +106,6 @@
 
     /* ===== SIDEBAR ===== */
     --sidebar-width: 232px;
-    --sidebar-width-collapsed: 232px;
     --sidebar-bg: var(--color-sidebar-bg);
     --sidebar-border: none;
     --sidebar-icon-size: 20px;
@@ -190,8 +189,6 @@
     --bs-btn-padding-y: 0.75rem;
     --bs-btn-padding-x: 1.5rem;
 
-    /* ===== BACKWARD COMPATIBILITY ALIASES (for pages.css) ===== */
-    /* Old color names -> New color names */
     --primary: var(--color-primary);
     --primary-dark: var(--color-primary-dark);
     --primary-light: var(--color-primary-light);

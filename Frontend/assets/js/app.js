@@ -130,6 +130,7 @@ class PecusApp {
         const profile = this.getDisplayUser();
         sidebarPlaceholder.innerHTML = this.getSidebarHTML(profile);
         this.setupSidebarEvents();
+        this.setupLogoutEvent();
     }
 
     renderPage(pageName) {
@@ -192,36 +193,19 @@ class PecusApp {
 
     setupSidebarEvents() {
         const sidebar = document.getElementById('sidebar');
-        const sidebarOverlay = document.getElementById('sidebar-overlay');
-        const mobileToggle = document.getElementById('sidebar-mobile-toggle');
+    }
 
-        // Navigation links use real hrefs (each page is its own HTML file),
-        // so no click interception is needed here — the browser navigates.
-
-        // Mobile: open/close sidebar as an off-canvas panel
-        const openMobileSidebar = () => {
-            sidebar.classList.add('mobile-open');
-            sidebarOverlay.classList.add('active');
-        };
-        const closeMobileSidebar = () => {
-            sidebar.classList.remove('mobile-open');
-            sidebarOverlay.classList.remove('active');
-        };
-
-        mobileToggle.addEventListener('click', openMobileSidebar);
-        sidebarOverlay.addEventListener('click', closeMobileSidebar);
-
-        // Desktop: expand on hover, collapse on mouse leave
-        sidebar.addEventListener('mouseenter', () => {
-            if (window.innerWidth > 768) {
-                sidebar.classList.remove('collapsed');
-            }
-        });
-        sidebar.addEventListener('mouseleave', () => {
-            if (window.innerWidth > 768) {
-                sidebar.classList.add('collapsed');
-            }
-        });
+    setupLogoutEvent() {
+        const logoutBtn = document.getElementById('sidebar-logout-btn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', async () => {
+                try {
+                    await PecusApi.logout();
+                } catch (error) {
+                    console.error('Logout error:', error);
+                }
+            });
+        }
     }
 
     getPageContent(pageName) {
@@ -1595,7 +1579,7 @@ class PecusApp {
                         const progress = goal.progress ?? 0;
                         const current = goal.current_amount ?? 0;
                         const target = goal.target_amount ?? 0;
-                        return this.renderHtmlTemplate('pecus-template-goals-002', [goal.name, goal.id, goal.id, goal.status === 'COMPLETED' ? 'Completada' : goal.status === 'ARCHIVED' ? 'Archivada' : 'Activa', this.formatNumber(current), this.formatNumber(target), progress.toFixed(1), Math.min(progress, 100), this.formatNumber(current), this.formatNumber(target)]);
+                        return this.renderHtmlTemplate('pecus-template-goals-002', [goal.name, goal.id, goal.id, goal.status === 'COMPLETED' ? 'Completada' : goal.status === 'ARCHIVED' ? 'Archivada' : 'Activa', this.formatNumber(current), this.formatNumber(target), progress.toFixed(1), Math.min(progress, 100), this.formatNumber(current), this.formatNumber(target), this.formatDate(goal.target_date)]);
                     }).join('') : this.renderHtmlTemplate('pecus-template-goals-003', [])]);
     }
 

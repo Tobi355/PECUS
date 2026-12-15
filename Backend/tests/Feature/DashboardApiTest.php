@@ -172,9 +172,9 @@ class DashboardApiTest extends TestCase
 
     public function test_dashboard_filters_by_period(): void
     {
-        // Use fixed dates to avoid Carbon subMonth() edge cases at month boundaries
-        $currentMonthDate = '2026-10-15'; // Clearly in October
-        $lastMonthDate = '2026-09-15';    // Clearly in September
+        // Use dates relative to now() so the test works regardless of when it runs
+        $currentMonthDate = now()->format('Y-m-d');
+        $lastMonthDate = now()->copy()->subMonth()->format('Y-m-d');
 
         // Current month
         $currentMonthMovement = Movement::factory()->create([
