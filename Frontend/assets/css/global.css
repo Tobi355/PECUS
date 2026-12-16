@@ -11,7 +11,6 @@ body {
     line-height: var(--line-height-normal);
 }
 
-/* Fredoka (Display): Títulos principales, headings destacados, identidad de marca */
 h1 {
     font-family: var(--font-display);
     font-weight: var(--font-weight-medium);
@@ -20,7 +19,6 @@ h1 {
     font-size: var(--font-size-2xl);
 }
 
-/* DM Sans (Heading): Subtítulos, headings secundarios, navegación, labels */
 h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
     font-weight: var(--font-weight-medium);
@@ -169,7 +167,6 @@ img {
     border: 0;
 }
 
-/* Text on dark backgrounds - alto contraste */
 .text-on-dark {
     color: var(--color-text-on-dark) !important;
 }

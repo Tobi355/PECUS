@@ -12,7 +12,6 @@ class AuthServiceProvider extends ServiceProvider
      * @var array<class-string, string>
      */
     protected $policies = [
-        // App\Models\Model::class => App\Policies\Model::class,
     ];
 
     /**
@@ -24,6 +23,6 @@ class AuthServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
 
-        //
+
     }
 }

@@ -372,9 +372,6 @@
     color: white;
 }
 
-.chat-text {
-}
-
 .chat-input-area {
     display: flex;
     gap: var(--spacing-sm);

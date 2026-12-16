@@ -55,8 +55,6 @@ class Budget extends Model
             ->where('type', 'EXPENSE')
             ->where('status', 'CONFIRMED');
 
-        // Determine the period range based on the budget's start_date and period type
-        // Use start_date as the reference point for the period calculation
         $referenceDate = $this->start_date ? \Carbon\Carbon::parse($this->start_date) : now();
 
         if ($this->period === 'WEEKLY') {
@@ -73,7 +71,6 @@ class Budget extends Model
             $query->whereBetween('operation_date', [$periodStart, $periodEnd]);
         }
 
-        // Also respect end_date if set (as an upper bound)
         if ($this->end_date) {
             $query->whereDate('operation_date', '<=', $this->end_date);
         }

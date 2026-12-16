@@ -258,7 +258,6 @@ class PecusApiClient {
         });
     }
 
-    // Goals
     async getGoals() {
         return this.request('/goals');
     }
@@ -283,7 +282,6 @@ class PecusApiClient {
         });
     }
 
-    // Budgets
     async getBudgets() {
         return this.request('/budgets');
     }
@@ -308,7 +306,6 @@ class PecusApiClient {
         });
     }
 
-    // Notifications
     async getNotifications(params = {}) {
         const queryString = new URLSearchParams(params).toString();
         return this.request(`/notifications${queryString ? `?${queryString}` : ''}`);
@@ -336,7 +333,6 @@ class PecusApiClient {
         });
     }
 
-    // User Preferences
     async getPreferences() {
         return this.request('/preferences');
     }
