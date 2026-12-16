@@ -11,7 +11,6 @@ body {
     line-height: var(--line-height-normal);
 }
 
-/* ===== TIPOGRAFÍA ===== */
 /* Fredoka (Display): Títulos principales, headings destacados, identidad de marca */
 h1 {
     font-family: var(--font-display);
@@ -67,7 +66,6 @@ p {
     margin-bottom: var(--spacing-md);
 }
 
-/* ===== LUCIDE ICONS ===== */
 .lucide {
     width: 1em;
     height: 1em;
@@ -76,7 +74,6 @@ p {
     flex-shrink: 0;
 }
 
-/* ===== FORM CONTROLS - Bootstrap overrides ===== */
 .form-check-input:checked {
     background-color: var(--color-primary);
     border-color: var(--color-primary);
@@ -93,7 +90,6 @@ p {
     background-color: var(--color-primary);
 }
 
-/* ===== LINKS ===== */
 a {
     color: var(--color-primary);
     text-decoration: none;
@@ -105,7 +101,6 @@ a:hover {
     text-decoration: underline;
 }
 
-/* ===== BUTTONS BASE ===== */
 button {
     cursor: pointer;
     transition: var(--transition-fast);
@@ -123,7 +118,6 @@ img {
     height: auto;
 }
 
-/* ===== CONTAINER ===== */
 .container {
     width: 100%;
     max-width: 1320px;
@@ -135,7 +129,6 @@ img {
     padding: var(--spacing-lg) 0;
 }
 
-/* ===== SCROLLBAR ===== */
 ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -154,19 +147,16 @@ img {
     background-color: var(--color-text-muted);
 }
 
-/* ===== FOCUS VISIBLE ===== */
 :focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
 }
 
-/* ===== SELECTION ===== */
 ::selection {
     background-color: var(--color-primary);
     color: var(--color-text-on-primary);
 }
 
-/* ===== UTILITY CLASSES ===== */
 .visually-hidden {
     position: absolute;
     width: 1px;
@@ -192,7 +182,6 @@ img {
     color: var(--color-text-on-primary) !important;
 }
 
-/* Text colors */
 .text-primary { color: var(--color-text-primary) !important; }
 .text-secondary { color: var(--color-text-secondary) !important; }
 .text-muted { color: var(--color-text-muted) !important; }

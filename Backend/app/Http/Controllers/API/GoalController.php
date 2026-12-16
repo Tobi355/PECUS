@@ -65,7 +65,6 @@ class GoalController extends Controller
             'current_amount' => 'nullable|numeric|min:0',
         ]);
 
-        // Use database transaction for atomic operation
         $goal = DB::transaction(function () use ($request) {
             $goal = $request->user()->goals()->create($request->all());
             return $goal;
@@ -120,11 +119,9 @@ class GoalController extends Controller
             ], 404);
         }
 
-        // Use database transaction for atomic operation
         $goal = DB::transaction(function () use ($request, $goal) {
             $goal->update($request->all());
 
-            // Auto-update status based on progress
             if ($goal->current_amount >= $goal->target_amount && $goal->status === 'ACTIVE') {
                 $goal->update(['status' => 'COMPLETED']);
             }
@@ -152,7 +149,6 @@ class GoalController extends Controller
             ], 404);
         }
 
-        // Use database transaction for atomic operation
         DB::transaction(function () use ($goal) {
             $goal->delete();
         });

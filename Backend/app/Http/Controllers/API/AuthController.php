@@ -26,7 +26,6 @@ class AuthController extends Controller
             'password' => 'required|string|min:6|confirmed',
         ]);
 
-        // Use database transaction for atomic operation
         $user = DB::transaction(function () use ($request) {
             $user = User::create([
                 'name' => $request->name,

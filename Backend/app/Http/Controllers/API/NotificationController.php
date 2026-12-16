@@ -20,7 +20,6 @@ class NotificationController extends Controller
         $query = $request->user()->notifications()
             ->orderBy('created_at', 'desc');
 
-        // Filter by read status if provided
         if ($request->has('read')) {
             if ($request->boolean('read')) {
                 $query->whereNotNull('read_at');
@@ -29,7 +28,6 @@ class NotificationController extends Controller
             }
         }
 
-        // Filter by type if provided
         if ($request->has('type')) {
             $query->where('type', $request->type);
         }

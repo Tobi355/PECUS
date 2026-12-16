@@ -36,10 +36,9 @@ class ReceiptController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'file' => 'required|file|max:10240', // 10MB
+            'file' => 'required|file|max:10240',
         ]);
 
-        // Validate file extension
         $allowedExtensions = ['jpg', 'jpeg', 'png', 'pdf'];
         $extension = strtolower($request->file->getClientOriginalExtension());
         if (! in_array($extension, $allowedExtensions)) {
@@ -48,10 +47,8 @@ class ReceiptController extends Controller
             ], 422);
         }
 
-        // Store the file
         $path = $request->file->store('receipts', 'public');
 
-        // Create receipt record
         $receipt = $request->user()->receipts()->create([
             'file_path' => $path,
             'file_name' => $request->file->getClientOriginalName(),
@@ -91,7 +88,6 @@ class ReceiptController extends Controller
             return response()->json(['message' => 'Receipt not found'], 404);
         }
 
-        // Handle null or empty file_path
         if (empty($receipt->file_path)) {
             return response()->json(['message' => 'Receipt file not found'], 404);
         }
@@ -128,7 +124,6 @@ class ReceiptController extends Controller
             ], 404);
         }
 
-        // Prevent updates on confirmed receipts or those with movements
         if ($receipt->status === 'CONFIRMED' || $receipt->movement_id) {
             return response()->json(['message' => 'A confirmed receipt cannot be changed.'], 422);
         }
@@ -144,7 +139,6 @@ class ReceiptController extends Controller
             'description' => 'sometimes|nullable|string|max:255',
         ]);
 
-        // Preserve existing extracted data and merge with new data
         $extracted = $receipt->extracted_data ?? [];
         $extracted = array_merge($extracted, $request->only([
             'amount', 'date', 'merchant', 'operation_type', 'currency', 'source_id', 'category_id', 'description',
@@ -176,14 +170,12 @@ class ReceiptController extends Controller
             ], 404);
         }
 
-        // Check conditions BEFORE locking for efficiency
         if ($receipt->status !== 'REQUIRES_REVIEW' || $receipt->movement_id) {
             return response()->json([
                 'message' => 'Complete the manual review before confirming this receipt.',
             ], 422);
         }
 
-        // Validate that we have the required data
         $extracted = $receipt->extracted_data ?? [];
         $requiredFields = ['amount', 'date', 'operation_type', 'currency', 'source_id', 'category_id'];
         $missingFields = array_filter($requiredFields, fn($field) => !isset($extracted[$field]));
@@ -195,20 +187,15 @@ class ReceiptController extends Controller
             ], 422);
         }
 
-        // Use database transaction for atomic operation
         return DB::transaction(function () use ($request, $receipt, $extracted) {
-            // Lock the receipt for update to prevent race conditions
             $receipt = $request->user()->receipts()->lockForUpdate()->findOrFail($receipt->id);
 
-            // Double-check conditions after acquiring lock
             if ($receipt->movement_id || $receipt->status !== 'REQUIRES_REVIEW') {
                 return response()->json(['message' => 'This receipt has already been confirmed or needs manual review.'], 422);
             }
 
-            // Re-extract data from the locked receipt
             $extracted = $receipt->extracted_data ?? [];
 
-            // Validate source and category
             $source = $request->user()->sources()->find($extracted['source_id'] ?? null);
             $category = $request->user()->categories()->find($extracted['category_id'] ?? null);
             if (! $source || ! $category) {
@@ -218,7 +205,6 @@ class ReceiptController extends Controller
                 return response()->json(['message' => 'Select a category matching the movement type.'], 422);
             }
 
-            // Create movement
             $movement = $request->user()->movements()->create([
                 'source_id' => $source->id,
                 'category_id' => $category->id,
@@ -231,7 +217,6 @@ class ReceiptController extends Controller
                 'operation_date' => $extracted['date'],
             ]);
 
-            // Update receipt with movement_id and status
             $receipt->update([
                 'movement_id' => $movement->id,
                 'status' => 'CONFIRMED',

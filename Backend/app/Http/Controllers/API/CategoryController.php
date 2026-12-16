@@ -40,7 +40,6 @@ class CategoryController extends Controller
             'is_default' => 'sometimes|boolean',
         ]);
 
-        // Use database transaction for atomic operation
         $category = DB::transaction(function () use ($request) {
             $category = $request->user()->categories()->create($request->all());
             return $category;
@@ -94,11 +93,7 @@ class CategoryController extends Controller
             ], 404);
         }
 
-        // Prevent editing of default categories if not admin?
-        // For now, we'll allow editing but note in comments
-        // In a real app, you might want to restrict this based on roles
 
-        // Use database transaction for atomic operation
         $category = DB::transaction(function () use ($request, $category) {
             $category->update($request->all());
             return $category;
@@ -124,7 +119,6 @@ class CategoryController extends Controller
             ], 404);
         }
 
-        // Check if category has active movements (excluding soft deleted)
         $activeMovementsCount = $category->movements()
             ->whereNull('deleted_at')
             ->count();
@@ -135,8 +129,6 @@ class CategoryController extends Controller
             ], 422);
         }
 
-        // Prevent deletion of default categories if they're the only ones of their type
-        // This is a business rule - you might want to allow deleting defaults if user has created others
         if ($category->is_default) {
             $sameTypeCount = $request->user()->categories()
                 ->where('type', $category->type)
@@ -144,8 +136,6 @@ class CategoryController extends Controller
                 ->whereNull('deleted_at')
                 ->count();
 
-            // If this is the only category of its type and it's default, prevent deletion
-            // unless user has created other categories of the same type
             if ($sameTypeCount == 0) {
                 return response()->json([
                     'message' => 'Cannot delete the default category. Please create another category of this type first.',
@@ -153,7 +143,6 @@ class CategoryController extends Controller
             }
         }
 
-        // Use database transaction for atomic operation
         DB::transaction(function () use ($category) {
             $category->delete();
         });

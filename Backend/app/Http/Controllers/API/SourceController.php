@@ -40,7 +40,6 @@ class SourceController extends Controller
             'status' => 'required|in:ACTIVE,INACTIVE',
         ]);
 
-        // Use database transaction for atomic operation
         $source = DB::transaction(function () use ($request) {
             $source = $request->user()->sources()->create($request->all());
             return $source;
@@ -94,7 +93,6 @@ class SourceController extends Controller
             ], 404);
         }
 
-        // Use database transaction for atomic operation
         $source = DB::transaction(function () use ($request, $source) {
             $source->update($request->all());
             return $source;
@@ -120,7 +118,6 @@ class SourceController extends Controller
             ], 404);
         }
 
-        // Check if source has active movements (excluding soft deleted)
         $activeMovementsCount = $source->movements()
             ->whereNull('deleted_at')
             ->count();
@@ -131,7 +128,6 @@ class SourceController extends Controller
             ], 422);
         }
 
-        // Use database transaction for atomic operation
         DB::transaction(function () use ($source) {
             $source->delete();
         });

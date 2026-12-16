@@ -20,11 +20,9 @@ class MovementController extends Controller
     {
         $user = $request->user();
 
-        // Base query for movements
         $movementsQuery = $user->movements()
             ->with(['source', 'category']);
 
-        // Apply filters
         $type = $request->query('type');
         if ($type) {
             $movementsQuery->where('type', $type);
@@ -45,7 +43,6 @@ class MovementController extends Controller
             $movementsQuery->where('category_id', $categoryId);
         }
 
-        // Date range filtering
         $startDate = $request->query('start_date');
         $endDate = $request->query('end_date');
         if ($startDate && $endDate) {
@@ -56,7 +53,6 @@ class MovementController extends Controller
             $movementsQuery->whereDate('operation_date', '<=', $endDate);
         }
 
-        // Order by operation_date desc (most recent first)
         $movements = $movementsQuery->orderBy('operation_date', 'desc')
             ->get();
 
@@ -73,19 +69,16 @@ class MovementController extends Controller
     {
         $validatedData = $this->validateMovementData($request);
 
-        // Use database transaction for atomic operation
         DB::beginTransaction();
         try {
             $movement = $request->user()->movements()->create($validatedData);
 
-            // If this is an internal transfer, create the destination movement
             if ($movement->type === 'INTERNAL_TRANSFER' && $movement->destination_source_id) {
                 if (! $movement->transfer_group_id) {
                     $movement->transfer_group_id = $movement->id;
                     $movement->save();
                 }
 
-                // Create the destination movement (income in the destination account)
                 $destinationMovement = $request->user()->movements()->create([
                     'source_id' => $movement->destination_source_id,
                     'type' => 'INTERNAL_TRANSFER',
@@ -97,14 +90,12 @@ class MovementController extends Controller
                     'operation_date' => $movement->operation_date,
                     'notes' => $movement->notes,
                     'transfer_group_id' => $movement->transfer_group_id,
-                    'destination_source_id' => null, // No further destination
-                    'category_id' => null, // Transfers don't have categories
+                    'destination_source_id' => null,
+                    'category_id' => null,
                 ]);
             }
-            // If this is an external transfer, ensure transfer_group_id is set properly
             elseif ($movement->type === 'EXTERNAL_TRANSFER') {
                 if (! $movement->transfer_group_id) {
-                    // Set transfer_group_id to its own ID if not provided
                     $movement->transfer_group_id = $movement->id;
                     $movement->save();
                 }
@@ -152,7 +143,6 @@ class MovementController extends Controller
     {
         $validatedData = $this->validateMovementData($request, $id);
 
-        // Use database transaction for atomic operation
         DB::beginTransaction();
         try {
             $movement = $request->user()->movements()->find($id);
@@ -169,21 +159,18 @@ class MovementController extends Controller
 
             $movement->update($validatedData);
 
-            // Handle internal transfer destination movement
             if ($movement->type === 'INTERNAL_TRANSFER' && $movement->destination_source_id) {
                 if (! $movement->transfer_group_id) {
                     $movement->transfer_group_id = $movement->id;
                     $movement->save();
                 }
 
-                // Find or create the destination movement
                 $destinationMovement = $request->user()->movements()
                     ->where('transfer_group_id', $movement->transfer_group_id)
                     ->where('id', '!=', $movement->id)
                     ->first();
 
                 if ($destinationMovement) {
-                    // Update existing destination movement
                     $destinationMovement->update([
                         'source_id' => $movement->destination_source_id,
                         'amount' => $movement->amount,
@@ -194,7 +181,6 @@ class MovementController extends Controller
                         'status' => $movement->status,
                     ]);
                 } else {
-                    // Create new destination movement
                     $request->user()->movements()->create([
                         'source_id' => $movement->destination_source_id,
                         'type' => 'INTERNAL_TRANSFER',
@@ -210,21 +196,18 @@ class MovementController extends Controller
                     ]);
                 }
             }
-            // If changing from internal transfer to something else, delete the destination movement
             elseif ($wasInternalTransfer && $movement->type !== 'INTERNAL_TRANSFER') {
                 $request->user()->movements()
                     ->where('transfer_group_id', $oldTransferGroupId)
                     ->where('id', '!=', $movement->id)
                     ->delete();
             }
-            // If destination source changed, update the destination movement
             elseif ($wasInternalTransfer && $movement->type === 'INTERNAL_TRANSFER' && $movement->destination_source_id != $oldDestinationSourceId) {
                 $request->user()->movements()
                     ->where('transfer_group_id', $movement->transfer_group_id)
                     ->where('id', '!=', $movement->id)
                     ->update(['source_id' => $movement->destination_source_id]);
             }
-            // If this is an external transfer, ensure transfer_group_id is set properly
             elseif ($movement->type === 'EXTERNAL_TRANSFER') {
                 if (! $movement->transfer_group_id) {
                     $movement->transfer_group_id = $movement->id;
@@ -261,12 +244,10 @@ class MovementController extends Controller
         $transferGroupId = $movement->transfer_group_id;
         $isInternalTransfer = $movement->type === 'INTERNAL_TRANSFER';
 
-        // Use database transaction for atomic operation
         DB::beginTransaction();
         try {
             $movement->delete();
 
-            // If this was an internal transfer, also delete the destination movement
             if ($isInternalTransfer && $transferGroupId) {
                 $request->user()->movements()
                     ->where('transfer_group_id', $transferGroupId)
@@ -309,34 +290,26 @@ class MovementController extends Controller
             'original_movement_id' => 'sometimes|exists:movements,id,user_id,' . $request->user()->id,
         ];
 
-        // Add conditional validation for transfers
         if ($request->has('type')) {
             $type = $request->input('type');
 
             if ($type === 'INTERNAL_TRANSFER' || $type === 'EXTERNAL_TRANSFER') {
-                // For transfers, category_id should not be required
                 $rules['category_id'] = 'sometimes';
 
-                // For internal transfers, destination_source_id is required
                 if ($type === 'INTERNAL_TRANSFER') {
                     $rules['destination_source_id'] = 'required|exists:sources,id,user_id,' . $request->user()->id;
                     $rules['transfer_group_id'] = 'sometimes|exists:movements,id,user_id,' . $request->user()->id;
                 }
             } elseif ($type === 'REFUND') {
-                // For refunds, original_movement_id is required
                 $rules['original_movement_id'] = 'required|exists:movements,id,user_id,' . $request->user()->id;
-                // For refunds, transfer_group_id should not be required
                 $rules['transfer_group_id'] = 'sometimes';
             } else {
-                // For regular expenses/income, category_id is required
                 $rules['category_id'] = 'required|exists:categories,id,user_id,' . $request->user()->id;
-                // Transfer fields should not be required
                 $rules['transfer_group_id'] = 'sometimes';
                 $rules['original_movement_id'] = 'sometimes';
             }
         }
 
-        // Custom validation for transfer consistency
         $customMessages = [];
         $customAttributes = [];
 
@@ -361,7 +334,6 @@ class MovementController extends Controller
             if ($request->has('amount') && $request->input('amount') <= 0) {
                 $validator->errors()->add('amount', 'Amount must be greater than zero.');
             }
-            // For internal transfers, ensure destination source is different from origin source
             if ($request->has('type') && $request->input('type') === 'INTERNAL_TRANSFER') {
                 if ($request->has('source_id') && $request->has('destination_source_id')) {
                     if ($request->input('source_id') == $request->input('destination_source_id')) {

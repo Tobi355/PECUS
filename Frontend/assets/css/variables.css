@@ -1,22 +1,17 @@
-/* ===== GOOGLE FONTS IMPORT ===== */
 /* Fredoka (Display): weight 500 */
 /* DM Sans (Heading): weights 400, 500 */
 /* HK Grotesk (Body): weight 400 */
 @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500&family=DM+Sans:wght@400;500&family=HK+Grotesk:wght@400&display=swap');
 
 :root {
-    /* ===== PALETA DE COLORES FIGMA ===== */
-    /* Primary */
     --color-primary: #0a3b25;           /* Verde profundo - Primary principal */
     --color-primary-dark: #08301e;      /* Verde más oscuro - Hover states */
     --color-primary-light: #2a6151;     /* Verde secundario - Active states, accents */
 
-    /* Backgrounds */
     --color-bg-primary: #fcf7f0;        /* Crema - Background principal páginas */
     --color-bg-card: #ffffff;           /* Blanco - Background tarjetas, modals */
     --color-bg-input: #fcf7f0;          /* Crema - Background inputs, selects */
 
-    /* Sidebar */
     --color-sidebar-bg: #0a3b25;        /* Verde profundo - Sidebar background */
     --color-sidebar-active: #2a6151;    /* Verde secundario - Nav item active */
     --color-sidebar-active-hover: #357a63; /* Verde más claro - Active hover */
@@ -26,10 +21,8 @@
     --color-sidebar-hover-bg: rgba(252, 247, 240, 0.12); /* Hover background */
     --color-sidebar-border: rgba(252, 247, 240, 0.1);    /* Border sutil */
 
-    /* Accent */
     --color-accent-gold: #d8c2a4;       /* Beige/dorado - Accentos, taglines */
 
-    /* Text */
     --color-text-primary: #0a3b25;      /* Verde profundo - Títulos, texto principal */
     --color-text-secondary: #2a6151;    /* Verde secundario - Subtítulos, labels */
     --color-text-muted: #b2b7aa;        /* Gris salvia - Texto secundario, placeholders */
@@ -38,29 +31,24 @@
     --color-text-on-dark-muted: #d4d8cd; /* Gris claro - Texto muted sobre fondos oscuros */
     --color-text-on-primary: #fcf7f0;   /* Crema - Texto sobre primary */
 
-    /* Borders */
     --color-border: #e3e3d9;            /* Bordes generales, separadores */
     --color-border-input: #b2b7aa;      /* Bordes inputs, selects */
     --color-border-focus: #0a3b25;      /* Border focus state */
 
-    /* Status */
     --color-success-bg: #edefe7;        /* Verde muy claro - Badge success bg */
     --color-success-text: #2a6151;      /* Verde secundario - Badge success text */
     --color-error: #dc3545;             /* Error - Bootstrap default mantenido */
     --color-warning: #ffc107;           /* Warning - Bootstrap default mantenido */
     --color-info: #0dcaf0;              /* Info - Bootstrap default mantenido */
 
-    /* ===== TIPOGRAFÍA ===== */
     --font-display: 'Fredoka', sans-serif;           /* Display/Headings grandes: 36-42px */
     --font-heading: 'DM Sans', sans-serif;            /* Headings sección, labels, nav: 13-22px */
     --font-body: 'HK Grotesk', sans-serif;            /* Body text, captions, taglines: 10-16px */
     --font-fallback: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
-    /* Font weights */
     --font-weight-medium: 500;
     --font-weight-regular: 400;
 
-    /* Font sizes */
     --font-size-xs: 0.625rem;     /* 10px - Caption, sidebar tagline */
     --font-size-sm: 0.8125rem;    /* 13px - Labels, nav items, badge text */
     --font-size-base: 0.875rem;   /* 14px - Body text, input text */
@@ -69,16 +57,13 @@
     --font-size-xl: 2.25rem;      /* 36px - Page titles */
     --font-size-2xl: 2.625rem;    /* 42px - Stat values, display */
 
-    /* Line heights */
     --line-height-tight: 1.1;
     --line-height-normal: 1.5;
     --line-height-relaxed: 1.6;
 
-    /* Letter spacing */
     --letter-spacing-normal: 0;
     --letter-spacing-wide: 0.02em;
 
-    /* ===== ESPACIADO ===== */
     --spacing-xs: 0.25rem;    /* 4px */
     --spacing-sm: 0.5rem;     /* 8px */
     --spacing-md: 1rem;       /* 16px */
@@ -86,25 +71,21 @@
     --spacing-xl: 2rem;       /* 32px */
     --spacing-xxl: 3rem;      /* 48px */
 
-    /* ===== BORDER RADIUS ===== */
     --border-radius-sm: 0.5rem;     /* 8px - Inputs, badges pequeños, botones icon */
     --border-radius: 0.625rem;      /* 10px - Botones, cards pequeñas */
     --border-radius-lg: 1rem;       /* 16px - Cards principales, modals, dropdowns */
     --border-radius-xl: 1.5rem;     /* 24px - Contenedores grandes */
     --border-radius-full: 9999px;   /* Píldoras, avatares */
 
-    /* ===== SOMBRAS (más sutiles) ===== */
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
     --shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
     --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
     --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.1);
 
-    /* ===== TRANSICIONES ===== */
     --transition-fast: 150ms ease;
     --transition: 200ms ease;
     --transition-slow: 300ms ease;
 
-    /* ===== SIDEBAR ===== */
     --sidebar-width: 232px;
     --sidebar-bg: var(--color-sidebar-bg);
     --sidebar-border: none;
@@ -114,8 +95,6 @@
     --sidebar-nav-item-radius: 0.75rem;  /* 12px */
     --sidebar-gap: 0.75rem;              /* 12px gap icon-text */
 
-    /* ===== COMPONENTES ===== */
-    /* Buttons */
     --btn-height: 44px;
     --btn-height-lg: 48px;
     --btn-padding-x: 1.5rem;
@@ -124,7 +103,6 @@
     --btn-font-weight: 500;
     --btn-radius: var(--border-radius);  /* 10px */
 
-    /* Inputs */
     --input-height: 48px;
     --input-padding-x: 1rem;
     --input-padding-y: 0.75rem;
@@ -132,31 +110,25 @@
     --input-radius: 0.5625rem;     /* 9px */
     --input-border-width: 1px;
 
-    /* Cards */
     --card-radius: var(--border-radius-lg);  /* 16px */
     --card-padding: 1.5rem;
     --card-shadow: var(--shadow-sm);
 
-    /* Tables */
     --table-header-bg: var(--color-bg-primary);  /* #fcf7f0 */
     --table-row-hover: var(--color-bg-primary);
     --table-border-color: var(--color-border);
 
-    /* Badges */
     --badge-radius: 0.4375rem;  /* 7px */
     --badge-font-size: 0.8125rem;  /* 13px */
     --badge-padding-x: 0.75rem;
     --badge-padding-y: 0.25rem;
 
-    /* Modals */
     --modal-radius: var(--border-radius-lg);  /* 16px */
     --modal-backdrop: rgba(0, 0, 0, 0.5);
 
-    /* Toasts */
     --toast-radius: var(--border-radius);
     --toast-padding: 1rem 1.5rem;
 
-    /* ===== Z-INDEX ===== */
     --z-index-sidebar: 1000;
     --z-index-fixed: 1030;
     --z-index-modal-backdrop: 1040;
@@ -164,7 +136,6 @@
     --z-index-popover: 1150;
     --z-index-tooltip: 1200;
 
-    /* ===== BOOTSTRAP OVERRIDES ===== */
     --bs-primary: var(--color-primary);
     --bs-primary-rgb: 10, 59, 37;
     --bs-secondary: var(--color-primary-light);

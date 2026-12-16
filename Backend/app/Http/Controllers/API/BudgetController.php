@@ -64,7 +64,6 @@ class BudgetController extends Controller
             'end_date' => 'nullable|date|after_or_equal:start_date',
         ]);
 
-        // Check if category is expense type
         $category = $request->user()->categories()->find($request->category_id);
         if (! $category || $category->type !== 'EXPENSE') {
             return response()->json([
@@ -72,7 +71,6 @@ class BudgetController extends Controller
             ], 422);
         }
 
-        // Check for existing active budget for same category and period
         $existingBudget = $request->user()->budgets()
             ->where('category_id', $request->category_id)
             ->where('period', $request->period)
@@ -85,7 +83,6 @@ class BudgetController extends Controller
             ], 422);
         }
 
-        // Use database transaction for atomic operation
         $budget = DB::transaction(function () use ($request) {
             $budget = $request->user()->budgets()->create($request->all());
             return $budget->load('category');
@@ -176,7 +173,6 @@ class BudgetController extends Controller
             ], 404);
         }
 
-        // If changing category, validate it's an expense category
         if ($request->has('category_id')) {
             $category = $request->user()->categories()->find($request->category_id);
             if (! $category || $category->type !== 'EXPENSE') {
@@ -186,7 +182,6 @@ class BudgetController extends Controller
             }
         }
 
-        // Check for duplicate budget
         if ($request->has('category_id') || $request->has('period')) {
             $categoryId = $request->category_id ?? $budget->category_id;
             $period = $request->period ?? $budget->period;
@@ -205,7 +200,6 @@ class BudgetController extends Controller
             }
         }
 
-        // Use database transaction for atomic operation
         $budget = DB::transaction(function () use ($request, $budget) {
             $budget->update($request->all());
             return $budget->load('category');
@@ -249,7 +243,6 @@ class BudgetController extends Controller
             ], 404);
         }
 
-        // Use database transaction for atomic operation
         DB::transaction(function () use ($budget) {
             $budget->delete();
         });

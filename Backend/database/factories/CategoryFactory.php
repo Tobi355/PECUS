@@ -27,7 +27,7 @@ class CategoryFactory extends Factory
             'type' => $this->faker->randomElement($types),
             'icon' => $this->faker->randomElement($icons),
             'color' => $this->faker->randomElement($colors),
-            'is_default' => $this->faker->boolean(10), // 10% chance of being default
+            'is_default' => $this->faker->boolean(10),
         ];
     }
 }

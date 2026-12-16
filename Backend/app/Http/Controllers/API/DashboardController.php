@@ -22,12 +22,10 @@ class DashboardController extends Controller
     {
         $user = $request->user();
 
-        // Get period filter from query params (optional)
-        $period = $request->query('period', 'all'); // all, week, month, year, custom
+        $period = $request->query('period', 'all');
         $startDate = $request->query('start_date');
         $endDate = $request->query('end_date');
 
-        // Compute period date ranges using Carbon instances for proper date column handling
         $now = now();
         $periodStart = null;
         $periodEnd = null;
@@ -48,16 +46,13 @@ class DashboardController extends Controller
             }
         }
 
-        // Base query for movements
         $movementsQuery = $user->movements()
             ->where('status', 'CONFIRMED');
 
-        // Apply period filtering using whereBetween for reliability
         if ($periodStart && $periodEnd) {
             $movementsQuery->whereBetween('operation_date', [$periodStart, $periodEnd]);
         }
 
-        // Calculate totals for the period
         $income = (float) $movementsQuery->clone()
             ->where('type', 'INCOME')
             ->sum('amount');
@@ -68,13 +63,11 @@ class DashboardController extends Controller
 
         $balance = $income - $expenses;
 
-        // Get sources with their current balance (considering period if specified)
         $sourcesQuery = $user->sources();
         $sources = $sourcesQuery->get()->map(function ($source) use ($user, $periodStart, $periodEnd, $expenses) {
             $sourceMovementsQuery = $source->movements()
                 ->where('status', 'CONFIRMED');
 
-            // Apply same period filtering to source movements
             if ($periodStart && $periodEnd) {
                 $sourceMovementsQuery->whereBetween('operation_date', [$periodStart, $periodEnd]);
             }
@@ -83,13 +76,11 @@ class DashboardController extends Controller
 
             $sourceBalance = $source->initial_balance +
                 $movements->sum(function ($movement) {
-                    // For income, add amount; for expense, subtract amount; for transfers, zero
                     if ($movement->type === 'INCOME') {
                         return $movement->amount;
                     } elseif ($movement->type === 'EXPENSE') {
                         return -$movement->amount;
                     } else {
-                        // Transfer types: no change to balance
                         return 0.0;
                     }
                 });
@@ -98,10 +89,8 @@ class DashboardController extends Controller
             return $source;
         });
 
-        // Calculate available as sum of all source current balances (regardless of period filter)
         $available = $sources->sum('current_balance');
 
-        // Get category distribution for expenses (for the period)
         $categoryDistribution = $movementsQuery->clone()
             ->where('type', 'EXPENSE')
             ->with('category')
@@ -122,12 +111,10 @@ class DashboardController extends Controller
             ->values()
             ->all();
 
-        // Get recent movements (for the period)
         $recentMovementsQuery = $user->movements()
             ->with(['source', 'category'])
             ->where('status', 'CONFIRMED');
 
-        // Apply same period filtering to recent movements
         if ($periodStart && $periodEnd) {
             $recentMovementsQuery->whereBetween('operation_date', [$periodStart, $periodEnd]);
         }
@@ -137,7 +124,6 @@ class DashboardController extends Controller
             ->limit(10)
             ->get();
 
-        // Get all goals (not just active)
         $goals = $user->goals()
             ->orderBy('target_date', 'asc')
             ->get()
@@ -155,7 +141,6 @@ class DashboardController extends Controller
                 ];
             });
 
-        // Get active budgets for current period
         $now = now();
         $currentWeekStart = $now->copy()->startOfWeek()->format('Y-m-d');
         $currentWeekEnd = $now->copy()->endOfWeek()->format('Y-m-d');
@@ -210,12 +195,11 @@ class DashboardController extends Controller
                 ];
             });
 
-        // Get unread notifications count
         $unreadNotificationsCount = $user->notifications()->whereNull('read_at')->count();
 
         return response()->json([
             'summary' => [
-                'available' => $available, // Total available balance (sum of all source balances)
+                'available' => $available,
                 'income' => $income,
                 'expenses' => $expenses,
                 'balance' => $balance,

@@ -1,4 +1,3 @@
-// Main Application Class
 class PecusApp {
     constructor() {
         this.currentPage = document.body.dataset.page || 'dashboard';
@@ -271,7 +270,6 @@ class PecusApp {
     }
 
     setupSourcesPageEvents() {
-        // Create source form (inline)
         const createForm = document.getElementById('source-create-form');
         if (createForm) {
             createForm.addEventListener('submit', async (event) => {
@@ -297,7 +295,6 @@ class PecusApp {
             });
         }
 
-        // Create source modal form
         const createModalForm = document.getElementById('source-create-modal-form');
         if (createModalForm) {
             createModalForm.addEventListener('submit', async (event) => {
@@ -324,7 +321,6 @@ class PecusApp {
             });
         }
 
-        // Edit source modal form
         const editModalForm = document.getElementById('source-edit-modal-form');
         if (editModalForm) {
             editModalForm.addEventListener('submit', async (event) => {
@@ -351,7 +347,6 @@ class PecusApp {
             });
         }
 
-        // Delete source confirm
         const deleteConfirmBtn = document.getElementById('source-delete-confirm-btn');
         if (deleteConfirmBtn) {
             deleteConfirmBtn.addEventListener('click', async () => {
@@ -373,7 +368,6 @@ class PecusApp {
             });
         }
 
-        // Edit/delete buttons
         document.querySelectorAll('[data-source-edit]').forEach((button) => {
             button.addEventListener('click', () => this.openSourceEditModal(button.dataset.sourceEdit));
         });
@@ -384,7 +378,6 @@ class PecusApp {
     }
 
     setupReceiptsPageEvents() {
-        // File selection - click on "Seleccionar archivo" button
         const selectFileBtn = document.getElementById('receipt-select-file-btn');
         const fileInput = document.getElementById('receipt-file-input');
         const dropZone = document.getElementById('receipt-drop-zone');
@@ -394,14 +387,12 @@ class PecusApp {
 
         let selectedFile = null;
 
-        // Click on select file button
         if (selectFileBtn && fileInput) {
             selectFileBtn.addEventListener('click', () => {
                 fileInput.click();
             });
         }
 
-        // File input change
         if (fileInput) {
             fileInput.addEventListener('change', (event) => {
                 const file = event.target.files?.[0];
@@ -411,7 +402,6 @@ class PecusApp {
             });
         }
 
-        // Drag and drop
         if (dropZone) {
             ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
                 dropZone.addEventListener(eventName, preventDefaults, false);
@@ -451,7 +441,6 @@ class PecusApp {
         }
 
         function handleFileSelect(file) {
-            // Validate file
             const allowedTypes = ['image/jpeg', 'image/png', 'application/pdf'];
             const isAllowedType = allowedTypes.includes(file.type) || ['jpg', 'jpeg', 'png', 'pdf'].includes(file.name.split('.').pop().toLowerCase());
             const maxSize = 10 * 1024 * 1024;
@@ -468,7 +457,6 @@ class PecusApp {
 
             selectedFile = file;
 
-            // Update UI
             if (noFilesText) {
                 noFilesText.textContent = file.name;
                 noFilesText.classList.add('receipts-no-files--selected');
@@ -482,7 +470,6 @@ class PecusApp {
             dropZone?.classList.add('has-file');
         }
 
-        // Upload form submit
         if (uploadBtn) {
             uploadBtn.addEventListener('click', async () => {
                 if (!selectedFile) {
@@ -521,14 +508,12 @@ class PecusApp {
             });
         }
 
-        // Review form submit
         const reviewForm = document.getElementById('receipt-review-form');
         if (reviewForm) {
             reviewForm.addEventListener('submit', async (event) => {
                 event.preventDefault();
                 const receiptId = reviewForm.dataset.receiptId;
 
-                // Parse date from dd/mm/yyyy to yyyy-mm-dd
                 const dateInput = document.getElementById('review-date');
                 let dateValue = dateInput?.value || '';
                 if (dateValue.includes('/')) {
@@ -568,7 +553,6 @@ class PecusApp {
             });
         }
 
-        // Confirm button
         const confirmButton = document.getElementById('receipt-confirm-button');
         if (confirmButton) {
             confirmButton.addEventListener('click', async () => {
@@ -590,7 +574,6 @@ class PecusApp {
             });
         }
 
-        // Open file buttons (both in review panel and in table)
         document.querySelectorAll('[data-receipt-file]').forEach((button) => {
             button.addEventListener('click', async () => {
                 button.disabled = true;
@@ -606,7 +589,6 @@ class PecusApp {
     }
 
     setupCategoriesPageEvents() {
-        // Create category form (inline)
         const createForm = document.getElementById('category-create-form');
         if (createForm) {
             createForm.addEventListener('submit', async (event) => {
@@ -633,7 +615,6 @@ class PecusApp {
             });
         }
 
-        // Create category modal form
         const createModalForm = document.getElementById('category-create-modal-form');
         if (createModalForm) {
             createModalForm.addEventListener('submit', async (event) => {
@@ -659,7 +640,6 @@ class PecusApp {
             });
         }
 
-        // Edit category modal form
         const editModalForm = document.getElementById('category-edit-modal-form');
         if (editModalForm) {
             editModalForm.addEventListener('submit', async (event) => {
@@ -686,7 +666,6 @@ class PecusApp {
             });
         }
 
-        // Delete category confirm
         const deleteConfirmBtn = document.getElementById('category-delete-confirm-btn');
         if (deleteConfirmBtn) {
             deleteConfirmBtn.addEventListener('click', async () => {
@@ -708,7 +687,6 @@ class PecusApp {
             });
         }
 
-        // Edit/delete buttons
         document.querySelectorAll('[data-category-edit]').forEach((button) => {
             button.addEventListener('click', () => this.openCategoryEditModal(button.dataset.categoryEdit));
         });
@@ -745,7 +723,6 @@ class PecusApp {
             createBtnEmpty.addEventListener('click', () => this.openMovementCreateModal());
         }
 
-        // Pagination (supports both .pagination and .pagination-custom)
         document.querySelectorAll('.pagination-item[data-page], .pagination-custom .pagination-item[data-page]').forEach((item) => {
             item.addEventListener('click', async (e) => {
                 e.preventDefault();
@@ -756,7 +733,6 @@ class PecusApp {
             });
         });
 
-        // Create movement modal form
         const createModalForm = document.getElementById('movement-create-form');
         if (createModalForm) {
             createModalForm.addEventListener('submit', async (event) => {
@@ -775,7 +751,6 @@ class PecusApp {
                         category_id: Number(formData.get('category_id')),
                         notes: formData.get('notes') || '',
                     };
-                    // Add destination_source_id for internal transfers
                     const destSourceId = formData.get('destination_source_id');
                     if (destSourceId) {
                         payload.destination_source_id = Number(destSourceId);
@@ -793,7 +768,6 @@ class PecusApp {
             });
         }
 
-        // Edit movement modal form
         const editModalForm = document.getElementById('movement-edit-form');
         if (editModalForm) {
             editModalForm.addEventListener('submit', async (event) => {
@@ -813,7 +787,6 @@ class PecusApp {
                         category_id: Number(formData.get('category_id')),
                         notes: formData.get('notes') || '',
                     };
-                    // Add destination_source_id for internal transfers
                     const destSourceId = formData.get('destination_source_id');
                     if (destSourceId) {
                         payload.destination_source_id = Number(destSourceId);
@@ -831,7 +804,6 @@ class PecusApp {
             });
         }
 
-        // Delete movement confirm
         const deleteConfirmBtn = document.getElementById('movement-delete-confirm-btn');
         if (deleteConfirmBtn) {
             deleteConfirmBtn.addEventListener('click', async () => {
@@ -853,7 +825,6 @@ class PecusApp {
             });
         }
 
-        // Edit/delete buttons
         document.querySelectorAll('[data-movement-edit]').forEach((button) => {
             button.addEventListener('click', () => this.openMovementEditModal(button.dataset.movementEdit));
         });
@@ -885,10 +856,8 @@ class PecusApp {
             });
         }
 
-        // Initialize balance evolution chart
         this.initBalanceChart();
 
-        // Initialize category donut chart
         this.initCategoryDonutChart();
     }
 
@@ -906,7 +875,6 @@ class PecusApp {
             return;
         }
 
-        // Destroy existing chart if any
         if (this.categoryDonutChart) {
             this.categoryDonutChart.destroy();
         }
@@ -981,14 +949,12 @@ class PecusApp {
         const labels = balanceEvolution.map(item => item.date);
         const data = balanceEvolution.map(item => item.balance);
 
-        // Destroy existing chart if any
         if (this.balanceChart) {
             this.balanceChart.destroy();
         }
 
         const ctx = canvas.getContext('2d');
 
-        // Create gradient for area fill
         const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
         gradient.addColorStop(0, 'rgba(10, 59, 37, 0.15)');
         gradient.addColorStop(1, 'rgba(10, 59, 37, 0)');
@@ -1091,14 +1057,12 @@ class PecusApp {
             const data = await PecusApi.getDashboard(params);
             this.state.dashboard = data;
 
-            // Destroy existing category donut chart before re-rendering
             if (this.categoryDonutChart) {
                 this.categoryDonutChart.destroy();
                 this.categoryDonutChart = null;
             }
 
             this.renderPage('dashboard');
-            // Chart will be initialized in setupDashboardPageEvents after render
         } catch (error) {
             Toast?.show(error.message || 'No se pudo cargar el dashboard.', 'error');
         }
@@ -1148,7 +1112,6 @@ class PecusApp {
         }
     }
 
-    // Modal Handler Methods
     openCategoryEditModal(categoryId) {
         const category = this.getCategoryById(Number(categoryId));
         if (!category) return;
@@ -1175,10 +1138,8 @@ class PecusApp {
     }
 
     openMovementCreateModal() {
-        // Populate source and category selects
         this.populateMovementSelects('movement-source', 'movement-dest-source', 'movement-category');
 
-        // Reset form
         document.getElementById('movement-create-form').reset();
         document.getElementById('movement-date').valueAsDate = new Date();
         document.getElementById('movement-currency').value = 'ARS';
@@ -1186,9 +1147,7 @@ class PecusApp {
         document.getElementById('movement-dest-source').value = '';
         document.getElementById('movement-category').required = true;
 
-        // The modal is triggered by data-bs-toggle in the button
 
-        // Add type change event listener
         const typeSelect = document.getElementById('movement-type-create');
         if (typeSelect) {
             typeSelect.addEventListener('change', () => this.handleMovementTypeChange(typeSelect, 'movement-dest-source-group', 'movement-category'));
@@ -1261,7 +1220,6 @@ class PecusApp {
         const movement = (this.state.movements || []).find(m => Number(m.id) === Number(movementId));
         if (!movement) return;
 
-        // Populate selects first
         this.populateMovementSelects('movement-edit-source', 'movement-edit-dest-source', 'movement-edit-category');
 
         document.getElementById('movement-edit-id').value = movement.id;
@@ -1287,7 +1245,6 @@ class PecusApp {
         const modal = new bootstrap.Modal(document.getElementById('movement-edit-modal'));
         modal.show();
 
-        // Add type change event listener
         const typeSelect = document.getElementById('movement-edit-type');
         if (typeSelect) {
             typeSelect.addEventListener('change', () => this.handleMovementTypeChange(typeSelect, 'movement-edit-dest-source-group', 'movement-edit-category'));
@@ -1391,7 +1348,6 @@ class PecusApp {
         modal.show();
     }
 
-    // Page Content Methods
     getDashboardContent() {
         const summary = this.getDashboardSummary();
         const recentMovements = (this.state.dashboard?.recent_movements || []).slice(0, 5);
@@ -1399,7 +1355,6 @@ class PecusApp {
         const summaryError = this.state.errors.dashboard || (summary ? null : 'El resumen no está disponible.');
         const currentPeriod = this.state.dashboard?.period_info?.period || 'month';
 
-        // Get available money (dinero disponible) - this is the current balance across all sources
         const availableMoney = (this.state.dashboard?.sources || []).reduce((sum, s) => sum + (s.current_balance ?? s.initial_balance ?? 0), 0);
 
         return this.renderHtmlTemplate('pecus-template-dashboard-011', [currentPeriod === 'month' ? 'active' : '', currentPeriod === 'week' ? 'active' : '', currentPeriod === 'year' ? 'active' : '', currentPeriod === 'custom' ? 'active' : '', currentPeriod === 'custom' ? this.renderHtmlTemplate('pecus-template-dashboard-001', [this.state.dashboard?.period_info?.start_date || '', this.state.dashboard?.period_info?.end_date || '']) : '', summaryError ? this.renderHtmlTemplate('pecus-template-dashboard-002', [summaryError]) : '', this.formatNumber(availableMoney), this.formatNumber(summary?.income || 0), this.formatNumber(summary?.expenses || 0), (summary?.balance || 0) >= 0 ? 'text-success' : 'text-error', this.formatNumber(summary?.balance || 0), this.state.errors.dashboard ? this.renderHtmlTemplate('pecus-template-dashboard-003', []) : recentMovements.map((mov) => {
@@ -1512,7 +1467,6 @@ class PecusApp {
     }
 
     formatDateForInput(dateStr) {
-        // Convert YYYY-MM-DD to dd/mm/yyyy
         if (!dateStr) return '';
         const parts = dateStr.split('-');
         if (parts.length === 3) {
@@ -1553,13 +1507,10 @@ class PecusApp {
         const sources = this.state.sources || [];
         const sourcesWithBalances = dashboard.sources || [];
 
-        // Calculate monthly evolution data
         const monthlyData = this.calculateMonthlyEvolution(movements);
 
-        // Calculate income vs expenses by month
         const incomeVsExpenses = this.calculateIncomeVsExpenses(movements);
 
-        // Calculate expenses by source
         const expensesBySource = this.calculateExpensesBySource(movements);
 
         const income = dashboard.summary?.income || 0;
@@ -1653,7 +1604,6 @@ class PecusApp {
         };
     }
 
-    // Helper Methods
     getSourceById(id) {
         const targetId = Number(id);
         return (this.state.sources || []).find(source => Number(source.id) === targetId) || null;
@@ -1747,7 +1697,6 @@ class PecusApp {
         return new Intl.DateTimeFormat('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(date);
     }
 
-    // Analysis helper methods
     calculateMonthlyEvolution(movements) {
         const months = {};
         const confirmedMovements = movements.filter(m => m.status === 'CONFIRMED');
@@ -1767,7 +1716,6 @@ class PecusApp {
             }
         });
 
-        // Sort by date and take last 12 months
         const sortedKeys = Object.keys(months).sort().slice(-12);
         return sortedKeys.map(key => ({
             month: key,
@@ -1828,7 +1776,6 @@ class PecusApp {
             .map(([source, amount]) => ({ source, amount }));
     }
 
-    // Chart rendering methods
     renderCharts() {
         this.renderEvolutionChart();
         this.renderIncomeExpenseChart();
@@ -2006,7 +1953,6 @@ class PecusApp {
         };
     }
 
-    // Update dashboard period buttons
     setupAnalysisPageEvents() {
         document.querySelectorAll('[data-analysis-period]').forEach(button => {
             button.addEventListener('click', () => {
@@ -2016,12 +1962,10 @@ class PecusApp {
             });
         });
 
-        // Render charts after a short delay to ensure canvas elements exist
         setTimeout(() => this.renderCharts(), 100);
     }
 
     setupNotificationsPageEvents() {
-        // Mark all as read
         const markAllReadBtn = document.getElementById('mark-all-read-btn');
         if (markAllReadBtn) {
             markAllReadBtn.addEventListener('click', async () => {
@@ -2039,7 +1983,6 @@ class PecusApp {
             });
         }
 
-        // Mark individual as read
         document.querySelectorAll('.mark-read-btn').forEach(button => {
             button.addEventListener('click', async (e) => {
                 e.stopPropagation();
@@ -2058,7 +2001,6 @@ class PecusApp {
             });
         });
 
-        // Delete notification
         document.querySelectorAll('.delete-notification-btn').forEach(button => {
             button.addEventListener('click', async (e) => {
                 e.stopPropagation();
@@ -2080,7 +2022,6 @@ class PecusApp {
     }
 
     setupSettingsPageEvents() {
-        // Save preferences
         const saveBtn = document.getElementById('save-preferences-btn');
         if (saveBtn) {
             saveBtn.addEventListener('click', async () => {
@@ -2114,7 +2055,6 @@ class PecusApp {
     }
 
     setupGoalsPageEvents() {
-        // Create goal form
         const createForm = document.getElementById('goal-create-form');
         if (createForm) {
             createForm.addEventListener('submit', async (event) => {
@@ -2141,7 +2081,6 @@ class PecusApp {
             });
         }
 
-        // Edit goal form
         const editForm = document.getElementById('goal-edit-form');
         if (editForm) {
             editForm.addEventListener('submit', async (event) => {
@@ -2170,7 +2109,6 @@ class PecusApp {
             });
         }
 
-        // Delete goal confirm
         const deleteConfirmBtn = document.getElementById('goal-delete-confirm-btn');
         if (deleteConfirmBtn) {
             deleteConfirmBtn.addEventListener('click', async () => {
@@ -2192,7 +2130,6 @@ class PecusApp {
             });
         }
 
-        // Edit/delete buttons
         document.querySelectorAll('[data-goal-edit]').forEach((button) => {
             button.addEventListener('click', () => this.openGoalEditModal(button.dataset.goalEdit));
         });
@@ -2203,7 +2140,6 @@ class PecusApp {
     }
 
     setupBudgetsPageEvents() {
-        // Create budget form
         const createForm = document.getElementById('budget-create-form');
         if (createForm) {
             createForm.addEventListener('submit', async (event) => {
@@ -2231,7 +2167,6 @@ class PecusApp {
             });
         }
 
-        // Edit budget form
         const editForm = document.getElementById('budget-edit-form');
         if (editForm) {
             editForm.addEventListener('submit', async (event) => {
@@ -2260,7 +2195,6 @@ class PecusApp {
             });
         }
 
-        // Delete budget confirm
         const deleteConfirmBtn = document.getElementById('budget-delete-confirm-btn');
         if (deleteConfirmBtn) {
             deleteConfirmBtn.addEventListener('click', async () => {
@@ -2282,7 +2216,6 @@ class PecusApp {
             });
         }
 
-        // Edit/delete buttons
         document.querySelectorAll('[data-budget-edit]').forEach((button) => {
             button.addEventListener('click', () => this.openBudgetEditModal(button.dataset.budgetEdit));
         });
@@ -2355,7 +2288,6 @@ class PecusApp {
             if (window.lucide) window.lucide.createIcons();
         };
 
-        // Step 1: Create source
         document.getElementById('step1-next-btn')?.addEventListener('click', async () => {
             const name = document.getElementById('onboarding-source-name')?.value?.trim();
             const type = document.getElementById('onboarding-source-type')?.value;
@@ -2406,7 +2338,6 @@ class PecusApp {
             }
         });
 
-        // Step 2: Navigation
         document.getElementById('step2-prev-btn')?.addEventListener('click', () => {
             currentStep = 1;
             updateProgress();
@@ -2462,13 +2393,11 @@ class PecusApp {
             }
         });
 
-        // Step 3: Navigation
         document.getElementById('step3-prev-btn')?.addEventListener('click', () => {
             currentStep = 2;
             updateProgress();
         });
 
-        // Step 3: Finish - Submit form
         form.addEventListener('submit', async (event) => {
             event.preventDefault();
 
@@ -2520,12 +2449,9 @@ class PecusApp {
     }
 }
 
-// Initialize the app when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
-    // Check if we're on the onboarding page
     if (document.getElementById('onboarding-form')) {
         const app = new PecusApp();
-        // Onboarding doesn't need authentication initially
         app.setupOnboardingEvents();
         if (window.lucide) window.lucide.createIcons();
     } else {
