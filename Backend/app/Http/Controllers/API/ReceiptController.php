@@ -187,6 +187,12 @@ class ReceiptController extends Controller
             ], 422);
         }
 
+        /* ME AYUDE DE LA IA:
+            - Validación condicional por type (EXPENSE, INCOME, INTERNAL_TRANSFER, EXTERNAL_TRANSFER, REFUND).
+            - Reglas que cambian dinámicamente según el tipo (ej. category_id requerido excepto en transferencias, destination_source_id requerido solo en internas).
+            - after() con validaciones cruzadas: monto > 0, origen ≠ destino en internas, original_movement_id requerido en REFUND, transfer_group_id en transfers.
+        */
+
         return DB::transaction(function () use ($request, $receipt, $extracted) {
             $receipt = $request->user()->receipts()->lockForUpdate()->findOrFail($receipt->id);
 
