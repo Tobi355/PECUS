@@ -279,7 +279,6 @@ class MovementController extends Controller
         - after() con validaciones cruzadas: monto > 0, origen ≠ destino en internas, original_movement_id requerido en REFUND, transfer_group_id en transfers.
     */
 
-
     private function validateMovementData(Request $request, $id = null)
     {
         $rules = [

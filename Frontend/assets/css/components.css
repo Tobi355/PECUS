@@ -5007,6 +5007,7 @@
     border-color: #b2b7aa !important;
     color: var(--color-text-on-dark) !important;
     border-radius: var(--border-radius);
+    padding: 15px;
 }
 
 .metas-workspace {
@@ -5253,6 +5254,8 @@
 .presupuestos-btn-nuevo{
     background-color: var(--color-primary);
     color: var(--color-text-on-dark);
+    padding: 15px;
+    border-radius: var(--border-radius);
 }
 
 .presupuesto-card {
@@ -5487,7 +5490,6 @@
 .notificaciones-workspace {
     display: grid;
     grid-template-columns: 1fr;
-    gap: var(--spacing-xl);
 }
 
 .notificaciones-list {
@@ -6203,5 +6205,5 @@
 }
 
 .sidebar-logo-icon {
-    background-image: url("../images/pecus-mark.svg");
+    background-image: url("../images/pecus-logo.png");
 }

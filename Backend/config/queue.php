@@ -1,13 +1,7 @@
 <?php
 
 return [
-
-    
-
     'default' => env('QUEUE_CONNECTION', 'database'),
-
-    
-
     'connections' => [
 
         'sync' => [
@@ -69,16 +63,10 @@ return [
         ],
 
     ],
-
-    
-
     'batching' => [
         'database' => env('DB_CONNECTION', 'sqlite'),
         'table' => 'job_batches',
     ],
-
-    
-
     'failed' => [
         'driver' => env('QUEUE_FAILED_DRIVER', 'database-uuids'),
         'database' => env('DB_CONNECTION', 'sqlite'),

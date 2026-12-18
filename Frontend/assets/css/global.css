@@ -9,6 +9,16 @@ body {
     background-color: var(--color-bg-primary);
     color: var(--color-text-body);
     line-height: var(--line-height-normal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+.logo-text {
+    font-family: var(--font-primary);
+    font-size: 2rem;
+    color: var(--primary-dark);
 }
 
 h1 {

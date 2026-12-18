@@ -104,7 +104,7 @@ class ReceiptController extends Controller
 
         return $legacyAbsolutePath
             ? response()->download($receipt->file_path, $receipt->file_name)
-            : Storage::disk('public')->download($receipt->file_path, $receipt->file_name);
+            : response()->download(Storage::disk('public')->path($receipt->file_path), $receipt->file_name);
     }
 
     /**
@@ -188,9 +188,9 @@ class ReceiptController extends Controller
         }
 
         /* ME AYUDE DE LA IA:
-            - Validación condicional por type (EXPENSE, INCOME, INTERNAL_TRANSFER, EXTERNAL_TRANSFER, REFUND).
-            - Reglas que cambian dinámicamente según el tipo (ej. category_id requerido excepto en transferencias, destination_source_id requerido solo en internas).
-            - after() con validaciones cruzadas: monto > 0, origen ≠ destino en internas, original_movement_id requerido en REFUND, transfer_group_id en transfers.
+            - Transacción con lockForUpdate para evitar condiciones de carrera al confirmar recibos.
+            - Máquina de estados del recibo (RECEIVED → REQUIRES_REVIEW → CONFIRMED) con validación de campos requeridos.
+            - Validación cruzada de que el tipo de categoría coincida con el operation_type del comprobante.
         */
 
         return DB::transaction(function () use ($request, $receipt, $extracted) {

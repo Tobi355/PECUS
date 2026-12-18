@@ -26,6 +26,12 @@ class DashboardController extends Controller
         $startDate = $request->query('start_date');
         $endDate = $request->query('end_date');
 
+        /* ME AYUDE DE LA IA:
+            - Filtrado de períodos dinámicos (semana, mes, año, rango personalizado) con closures anidados y whereBetween.
+            - Cálculo de saldo por fuente sumando ingresos y restando egresos según tipo de movimiento.
+            - Distribución de gastos por categoría con groupBy y porcentaje sobre el total de egresos.
+        */
+
         $now = now();
         $periodStart = null;
         $periodEnd = null;
@@ -149,11 +155,6 @@ class DashboardController extends Controller
         $currentYearStart = $now->copy()->startOfYear()->format('Y-m-d');
         $currentYearEnd = $now->copy()->endOfYear()->format('Y-m-d');
 
-        /* ME AYUDE DE LA IA:
-            - Validación condicional por type (EXPENSE, INCOME, INTERNAL_TRANSFER, EXTERNAL_TRANSFER, REFUND).
-            - Reglas que cambian dinámicamente según el tipo (ej. category_id requerido excepto en transferencias, destination_source_id requerido solo en internas).
-            - after() con validaciones cruzadas: monto > 0, origen ≠ destino en internas, original_movement_id requerido en REFUND, transfer_group_id en transfers.
-        */
         $budgets = $user->budgets()
             ->with('category')
             ->where(function ($query) use ($currentWeekStart, $currentWeekEnd) {

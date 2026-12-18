@@ -93,7 +93,6 @@ class CategoryController extends Controller
             ], 404);
         }
 
-
         $category = DB::transaction(function () use ($request, $category) {
             $category->update($request->all());
             return $category;
